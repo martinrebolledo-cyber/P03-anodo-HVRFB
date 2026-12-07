@@ -27,7 +27,7 @@ sistema no lineal resuelto con scipy.optimize.fsolve. Unidades SI en todo el mó
 """
 from dataclasses import dataclass
 import numpy as np
-from scipy.optimize import fsolve
+from scipy.optimize import fsolve, brentq
 
 F = 96485.33212   # C/mol
 R = 8.314462618   # J/mol/K
@@ -53,8 +53,8 @@ class ParamsAnodo:
     c_canal: float = 42.0        # mol/m3, H2 en el canal
     c_ref: float = 42.0          # mol/m3, concentración de referencia de la cinética
     cinetica: str = "lineal"     # "lineal" o "bv"
-    alfa_a: float = 0.5
-    alfa_c: float = 0.5
+    alfa_a: float = 1.0          # αa + αc = n = 2 (Fuller & Harb; C8), así BV linealizado = cinética lineal
+    alfa_c: float = 1.0
     con_agdl: bool = True        # False: c_ACL = c_canal (sin resistencia de transporte)
 
     @property
@@ -180,7 +180,7 @@ def resolver_anodo(I, p: ParamsAnodo, N=50, N_agdl=50, eta0=None):
     y, c_agdl, c_int_fv, flujo_canal = agdl(N_H2, p, N=N_agdl) if p.con_agdl else (None,) * 4
 
     # Descomposición de la pérdida en la cara de la membrana
-    eta_cin = I / (p.A_v * L)                                # parte cinética uniforme (lineal, c = c_ref)
+    eta_cin = eta_cinetico_uniforme(I, p)                    # parte cinética con reacción uniforme y c = c_ref
     eta_conc = (R * p.T / (p.n * F)) * np.log(p.c_canal / c) # sobrepotencial de concentración (Nernst)
     return dict(
         z=z, eta=eta, jv=jv, i_caras=np.concatenate(([0.0], sig * np.diff(eta) / dz, [I])),
@@ -189,6 +189,45 @@ def resolver_anodo(I, p: ParamsAnodo, N=50, N_agdl=50, eta0=None):
         eta_cin=eta_cin, eta_proton=eta_mem - eta_cin, eta_conc=eta_conc,
         perdida_total=eta_mem + eta_conc, p=p, I=I,
     )
+
+
+def eta_cinetico_uniforme(I, p: ParamsAnodo):
+    """Sobrepotencial cinético si toda la ACL reaccionara por igual (sin caída óhmica), con c = c_ref.
+
+    Lineal: η = I / (A_v L).  BV: resuelve j0·[e^{αa f η} − e^{−αc f η}] = I.
+    """
+    if p.cinetica == "lineal":
+        return I / (p.A_v * p.L_acl)
+    j0 = p.fac_j0 * p.j0
+    g = lambda e: j0 * (np.exp(p.alfa_a * p.f * e) - np.exp(-p.alfa_c * p.f * e)) - I
+    return brentq(g, 0.0, 2.0)
+
+
+# --------------------------------------------------------------------------------------
+# Carga de Pt  <->  j0   (Dickinson & Rodríguez, JES 2024, Ec. 8: j0 = i0,sp · m_Pt · a_Pt,sp)
+# --------------------------------------------------------------------------------------
+M_PT_BASE = 0.4      # mg Pt/cm², electrodo comercial Pt/C (Rubio-García et al. 2020; Chen, Sun & Brandon)
+J0_BASE = 12615.0    # A/m², j0 del ánodo ajustado en el modelo de celda (params.py)
+
+
+def j0_desde_carga(m_pt_mg_cm2, m_base=M_PT_BASE, j0_base=J0_BASE):
+    """j0 geométrico [A/m²] para una carga de Pt [mg/cm²], con dispersión (a_Pt,sp) constante: j0 ∝ m_Pt."""
+    return j0_base * np.asarray(m_pt_mg_cm2) / m_base
+
+
+def carga_desde_j0(j0, m_base=M_PT_BASE, j0_base=J0_BASE):
+    """Inversa de j0_desde_carga: carga de Pt [mg/cm²]."""
+    return m_base * np.asarray(j0) / j0_base
+
+
+def area_especifica_pt(f_pt):
+    """Área específica de Pt [m²/g] para Pt/C con fracción másica f_pt (ajuste cúbico, Dickinson & Rodríguez 2024)."""
+    return 159.5 - 201.53 * f_pt - 158.57 * f_pt**2 + 227.79 * f_pt**3
+
+
+def j0_dickinson(m_pt_mg_cm2, f_pt=0.4, i0_sp=10.0):
+    """Estimación independiente de j0 [A/m²] = i0,sp [A/m² Pt] · m_Pt [g/m²] · a_Pt,sp [m²/g] (chequeo de orden de magnitud)."""
+    return i0_sp * (np.asarray(m_pt_mg_cm2) * 10.0) * area_especifica_pt(f_pt)
 
 
 # --------------------------------------------------------------------------------------
