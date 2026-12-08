@@ -78,6 +78,13 @@ Los supuestos del modelo se resumen en la siguiente tabla:
 
 ## 2. Esquema físico
 
+![Esquema 1D del ánodo de H₂ de la HVRFB en modo descarga](figures/esquema_anodo.png)
+
+*Figura 1:* Corte transversal del modelo del ánodo de HVRFB con condiciones de borde y sobrepotenciales.
+
+En el esquema se observa el camino que sigue el hidrógeno, desde que ingresa en el canal, atraviesa la capa difusora y llega a la capa catalítica, paso que cuesta un $\eta_{conc}$. En esta, se oxida en la reacción catalítica con Pt, que tiene un costo de voltaje de $\eta_{act}$. Los electrones producidos viajan por el carbono de ACL hasta el de la AGDL, que está conectada con la red externa, mientras que los protones se mueven por migración a través del ionómero hasta la membrana, paso que genera una pérdida $\eta_{proton}$. 
+
+También se observan las condiciones de borde, mostrando el dominio de z en la ACL y de y en la AGDL, y el valor de $i=0$ en $z=0$ y de $I = 500$ A/m$^2$ en $z=L_{ACL}$. Por último, en naranjo se ilustra el perfil de la reacción, de modo que en una zona de 3 µm junto a la membrana es donde esta se concentra, y, por ende, donde está más el $\eta_{act}$.
 
 
 ## Referencias
