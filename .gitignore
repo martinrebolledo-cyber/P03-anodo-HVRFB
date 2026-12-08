@@ -71,3 +71,8 @@ resultados/
 figures/*
 !figures/.gitkeep
 .DS_Store
+
+
+# P03: figuras que sí se publican en el repositorio
+!figures/esquema_anodo.png
+!figures/P03_fig*.png
