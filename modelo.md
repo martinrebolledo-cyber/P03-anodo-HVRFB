@@ -192,9 +192,44 @@ No existe una corriente físicamente posible que sea mayor a $i_{lim}$ porque se
 
 ### 3.4 Descomposición de las pérdidas
 
+En esta sección se ilustra cómo se calculan los sobrepotenciales de forma aislada, para identificar con exactitud $\eta_{conc}$, $\eta_{act}$ y $\eta_{proton}$. Esto se hace a través de 3 ecuaciones:
 
+1. Sobrepotencial de concentración: Viene de la ecuación de Nernst por la diferencia de potenciales en equilibrio dada por el gradiente de concentración entre el canal y la interfaz, entonces:
+
+$$\eta_{conc} = \frac{RT}{2F}\ln\frac{c_{canal}}{c_{int}}$$
+
+La expresión cumple tres hechos importantes:
+- El 2 viene de los electrones transferidos durante la reacción (n = 2).
+- Si $c_{int}=c_{canal}$, no hay pérdidas.
+- Si $c_{int}\to 0$, la pérdida tiende a infinito por la condición de corriente límite.
+
+2. Pérdida total del ánodo: La pérdida total $\eta_{total}$ es la pérdida de la AGDL ($\eta_{conc}$) más la pérdida en la ACL:
+
+$$\eta_{total} = \eta(L_{ACL}) + \eta_{conc}$$
+
+Notar que $\eta$ es el sobrepotencial del ionómero evaluado en $z=L_{ACL}$ porque es donde este se conecta con la membrana, y, por ende, la diferencia de potencial que recibe toda la celda (recordar que el potencial del carbono es uniforme). Este $\eta(L_{ACL})=\eta_{proton}+\eta_{act}$ combina las pérdidas por la activación y conducción protónica y se suma aparte $\eta_{conc}$ porque es de otra capa.
+
+3. Separar pérdida cinética y de conducción protónica: La pérdida de la ACL es la suma de la cinética y la protónica:
+
+$$\eta_{proton} = \eta(L_{ACL}) - \eta_{act}$$
+
+El sobrepotencial de activación de una reacción uniforme es como si el ionómero no ofreciera resistencia, es decir, es el costo de activar la reacción, igual para toda la ACL (caso ideal donde $\eta=\eta_{act}$ para todo $z$). Para la forma lineal (como el caso base):
+
+$$\eta_{act} = \dfrac{I}{A_v L_{ACL}} = \dfrac{I\,RT}{j_0\,n\,F}$$
+
+En el modelo, también se usa la cinética de Butler-Volmer completa para $\eta_{act}$, la cual se resuelve numéricamente mediante la ecuación implícita:
+
+$$j_0\left[e^{\alpha_a f\eta_{act}} - e^{-\alpha_c f\eta_{act}}\right] = I$$
+
+Luego, la pérdida por conducción protónica es todo lo demás que se pierde, lo que hace que la reacción no sea uniforme y que la resta tenga sentido, como la desviación del escenario ideal. Al realizar la resta, se obtiene:
+
+$$\eta_{proton}=\eta(L_{ACL}) - \frac{I}{A_v L_{ACL}} = \frac{I}{\kappa_{eff}\,c}\left[\coth(\nu) - \frac{1}{\nu}\right]$$
+
+Esta expresión es consistente con el modelo base, ya que el término de la derecha coincide en cómo este define $\eta_{proton}$ con la diferencia de que este usa $2j_0$ en $c$, mientras que el modelo 1D usa $j_0$ (consistente con `BV_lumped`), revelando nuevamente la inconsistencia antes descrita. Cabe mencionar que esta es válida en la forma lineal con $c_{H_2} = c_{ref}$. Los otros parámetros de esta última expresión se definen más adelante.
 
 ### 3.5 Carga de platino
+
+
 
 ### 3.6 Solución analítica de referencia
 
