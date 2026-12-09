@@ -6,7 +6,7 @@
 
 ![Pérdida del ánodo frente a la carga de Pt](figures/P03_fig4_principal_carga_pt.png)
 
-*Figura 1.* Pérdida de potencial anódico frente a distintas cargas de Pt.
+*Figura 4:* Pérdida de potencial anódico frente a distintas cargas de Pt.
 
 ## 1. La tecnología y su impacto en la transición energética
 
@@ -27,9 +27,50 @@ No obstante, las celdas híbridas requieren un catalizador de Pt soportado en ca
 
 ## 2. Brecha
 
+El proyecto busca cuantificar cómo cambian las pérdidas del ánodo con la carga de platino, por lo que este debe ocupar esta última como la variable y que capture cómo se distribuye la reacción en la ACL. 
+
+El modelo base es útil como punto de inicio, pero no basta para el objetivo del proyecto por cuatro puntos clave (Barros et al., 2026a; ver `modelo.md`):
+
+1. Es concentrado: Ignora la variación espacial al tratar ACL como un solo volumen de control. No se puede visualizar el perfil de la reacción.
+2. La cinética no acopla el transporte de hidrógeno por la AGDL con la reacción, ignorando $c_{H_2}$.
+3. Es inconsistente internamente: Usa $j_0$ en el cálculo de $\eta_{act}$ en `BV_lumped`, pero $2j_0$ en $\eta_{proton}$ en `update_BC_membrane_anode`.
+4. Usa $j_0$ como proxy de la carga de platino. No tiene la carga como un parámetro ni la relaciona con $j_0$ (Dickinson & Rodríguez, 2024).
+
+Por otro lado, al bajar la carga de platino, no solo aumenta la pérdida $\eta_{act}$, sino que también cambia el perfil de la reacción a lo largo de la ACL, lo cual se corrobora con el valor de $\nu$ (Fuller & Harb, 2018). El modelo concentrado no puede describir este fenómeno, por lo que su error se difícil de predecir con la carga de platino y no es confiable en todo el rango.
+
+Así, el modelo 1D busca cerrar esta brecha al evaluar el comportamiento del ánodo en 1D, acoplando la cinética de la ACL con la difusión de la AGDL con $j_0$ como una función de $m_{Pt}$.
+
 ## 3. Modificación del código
 
+El modelo base, es decir, el código `rfbmodel1D` no se modificó, sino que se construyó un código aparte que usa los resultados del código base. Así, ambos casos se pueden reproducir y comparar.
+
+El flujo de trabajo, entonces, fue el siguiente:
+
+1. Se ejecutó `rfbmodel1D`, simulando la celda con I = 500 A/m² y SoC = 0,75 para 5 valores de $j_0$ y dos espesores de ACL, obteniendo los valores que se usarán después de $\kappa_m$, $s$ y las pérdidas del modelo concentrado, lo que funcionará como caso base.
+2. Se creó el nuevo archivo [`src/anodo_1d.py`](src/anodo_1d.py) que toma $\kappa_m$ y $s$ y resuelve el modelo 1D por volúmenes finitos y acoplando ACL y AGDL. En este, se usa el solver, se hace la conversión entre carga de Pt y $j_0$ y se define la verificación del modelo 1D.
+3. Se creó el notebook [`notebooks/P03_Rebolledo.ipynb`](notebooks/P03_Rebolledo.ipynb), el cual hace el barrido de las cargas de Pt, compara el modelo 1D con el caso base, se verifica y genera las tablas y figuras de los resultados.
+
+También se añadieron a la carpeta `figures` el esquema del ánodo 1D y las figuras 1 a 4 del notebook, y se creó [modelo.md](modelo.md) en el cual se explica la física, supuestos y métodos que hay detrás del modelo.
+
+El archivo `anodo_1d.py` tiene las siguientes funciones principales:
+
+- `ParamsAnodo`: Ordena y agrupa los parámetros, con los valores que vienen de `params.py` por defecto.
+- `resolver_anodo`: Función más importante, que resuelve el ánodo en 1D y entrega los perfiles y pérdidas de potencial.
+- `j_volumetrica`: Describe la cinética en forma lineal o Butler-Volmer.
+- `j0_desde_carga`: Convierte $m_{Pt}$ en $j_0$.
+- `verificar`: Función que corre los 5 tests de la Tabla 1 del notebook para verificar el modelo 1D.
+
+El modelo 1D aporta tres mejoras al modelo base, lo que le permite cerrar la brecha. Estas son:
+
+1. Resuelve espacialmente la ACL: Permite obtener el perfil de $\eta(z)$ y $j_v(z)$ en vez de un valor como el modelo concentrado.
+2. Acopla la cinética con la AGDL mediante el perfil de $c_{H_2}$.
+3. Agrega la carga de platino $m_{Pt}$ como una variable para calcular $j_0$ y lo ingresa al resto del modelo.
+
+Además, la verificación usa el parámetro `fac_j0`, que permite usar $j_0$ o $2j_0$ para reproducir cualquiera de las dos en el modelo base y comparar ambas con el modelo 1D. En la sección 6 se detalla cómo reproducir el código.
+
 ## 4. Resultados y análisis: caso base frente a caso nuevo
+
+
 
 ## 5. Conclusiones, limitaciones y trabajo futuro
 
