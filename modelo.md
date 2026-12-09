@@ -229,9 +229,26 @@ Esta expresión es consistente con el modelo base, ya que el término de la dere
 
 ### 3.5 Carga de platino
 
+La densidad de corriente de intercambio es una función de la carga másica de platino por unidad de área en el catalizador, dada por:
 
+$$j_0(m_{Pt}) = j_{0,base}\,\frac{m_{Pt}}{0{,}4\ \mathrm{mg\,cm^{-2}}}, \qquad j_{0,base} = 12615\ \mathrm{A\,m^{-2}}$$
+
+Esta relación lineal permite evaluar la variable clave del proyecto y su efecto sobre el ánodo. Esta función se desprende de la ecuación 8 de Dickinson & Rodríguez (2024):
+
+$$j_0 = i_{0,sp}\cdot m_{Pt} \cdot a_{Pt}$$
+
+Considerando que $i_{0,sp}$ y $a_{Pt}$ son constantes, con la base de que $j_0 = 12615$ A/m² equivale a $m_{Pt}=0{,}4$ mg/cm² (sección 1.3), se puede justificar esta función. En el modelo 1D, se prueban distintas cargas de platino entre 0,004 y 0,4 mg/cm².
+
+Ahora, se derivan varias relaciones producto de esta función:
+- $A_v \propto m_{Pt}$: Viene de que $j_0$ entra a $A_v$.
+- $\eta_{act} \propto 1/m_{Pt}$ (en la forma lineal): A mayores cargas de platino, menor es la pérdida.
+- $\nu^2 \propto m_{Pt}$: Con menos cargas de platino, la reacción se reparte mejor por toda la ACL. Más detalle de esto en la sección 3.6.
+
+En conclusión, disminuir la carga de platino aumenta la pérdida, pero también vuelve más uniforme el perfil unidimensional de la reacción.
 
 ### 3.6 Solución analítica de referencia
+
+
 
 ### 3.7 Nomenclatura
 
