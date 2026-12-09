@@ -71,8 +71,65 @@ Además, la verificación usa el parámetro `fac_j0`, que permite usar $j_0$ o $
 ## 4. Resultados y análisis: caso base frente a caso nuevo
 
 
+### 4.1 Pérdida del ánodo frente a la carga de Pt
+
+| $m_{Pt}$ [mg/cm²] | $j_0$ [A/m²] | Concentrado [mV] | 1D lineal [mV] | 1D BV [mV] | Dif. 1D BV vs concentrado | Pérdida 1D BV / $V_{celda}$ | Aumento vs 0,4 mg/cm² [mV] |
+|---|---|---|---|---|---|---|---|
+| 0,4 | 12 615 | 2,62 | 3,34 | 3,34 | +27,6 % | 0,30 % | 0 |
+| 0,2 | 6 308 | 3,85 | 4,72 | 4,71 | +22,4 % | 0,42 % | 1,4 |
+| 0,1 | 3 154 | 5,75 | 6,69 | 6,67 | +16,0 % | 0,59 % | 3,3 |
+| 0,04 | 1 262 | 10,10 | 10,92 | 10,83 | +7,2 % | 0,96 % | 7,5 |
+| 0,01 | 315 | 27,13 | 27,51 | 25,56 | −5,8 % | 2,27 % | 22,2 |
+| 0,004 | 126 | 58,85 | 59,04 | 44,30 | −24,7 % | 3,94 % | 41,0 |
+
+En la tabla se muestran los resultados principales del modelo 1D. Se usó el estado operativo de la celda, con I = 500 A/m², $L_{ACL}$ = 19 µm y $V_{celda}$ = 1,125 V. La columna de pérdida es la suma de los sobrepotenciales: $\eta_{conc}+\eta_{proton}+\eta_{act}$. Esto se ilustra también en la Figura 4 en escalas logarítmicas, donde la caída del ánodo crece al disminuir la carga. La simulación de celda completa cae sobre la curva del modelo concentrado, lo que confirma la reproducción correcta del código.
+
+De este resultado, se ve que al disminuir la carga a la cuarta parte, de 0,4 a 0,1 mg/cm², el voltaje perdido aumenta tan solo 3,3 mV, y la pérdida total representa un 0,6% del voltaje de toda la celda. Si la carga baja a la décima parte (0,04 mg/cm²), la pérdida sube 7,5 mV, un 1% del voltaje total. Por último, bajar a 0,004 mg/cm² (100 veces menos), la pérdida sube 41 mV, que es un 4% del voltaje de la batería. 
+
+En Rubio-Garcia et al. (2020) demostraron que los electrodos funcionan con una carga de 0,03 mg/cm². El modelo 1D predijo que la pérdida queda acotada entre 10,8 y 25,6 mV bajo esta condición. Así, se puede afirmar que el costo de disminuir la carga de Pt a 0,04 mg/cm², es una pérdida menor, del 1% del voltaje total de la celda.
+
+### 4.2 Carga estándar (0,4 mg/cm²) y el efecto de la inconsistencia 2·j₀
+
+Con la carga estándar de 0,4 mg/cm², el modelo 1D calcula una pérdida mayor de 3,34 mV, mientras que el caso base de 2,62 mV, es decir, una diferencia del 27,6%. Si se separan las pérdidas de la ACL, $\eta_{act}=$ 0,52 mV es igual en ambos modelos, por lo que la diferencia está en $\eta_{proton}$, siendo de 2,81 mV en 1D y de 2,1 mV en el caso base. La comparación se resumen en la tabla adjunta (en las condiciones I = 500 A/m², $L_{ACL}$ = 19 µm):
+
+| Modelo | $\eta_{act}$ [mV] | $\eta_{proton}$ [mV] | Total [mV] |
+|---|---|---|---|
+| Concentrado (caso base) | 0,52 | 2,10 | 2,62 |
+| 1D con $j_0$ (consistente) | 0,52 | 2,81 | 3,34 |
+| 1D con $2j_0$ (como el caso base) | 0,26 | 2,10 | 2,36 |
+
+Para rastrear el origen de esta diferencia, se resuelve el modelo 1D con $j_0$ y con $2j_0$, y en el segundo caso, el $\eta_{proton}$ coincide con el caso base, es decir, la diferencia no viene de que el modelo 1D resuelva el perfil espacial, sino del factor $2j_0$. Este factor supone una reacción que progresa más rápido, lo que subestima $\eta_{proton}$ en aproximadamente un 25%.
+
+Este error es, en términos relativos, un 27,6%, pero en términos absolutos, 0,7 mV (un 0,06% del voltaje de celda). Con la carga estándar, el desempeño de la batería cambia muy poco. Entonces, lo importante es que esto es un error sistemático del modelo base que, como se verá en la sección 4.4, se hace más grande a medida que crece el espesor de la ACL.
+
+### 4.3 Cargas bajas de Pt: cambio de perfil y límite de la cinética lineal
+
+De los resultados de la simulación se obtiene que al bajar la carga de Pt unas cien veces, $\eta_{act}$ crece unas cien veces, pasando de 0,52 mV a 52 mV. Esta relación se cumple debido a que $\eta_{act} \propto 1/m_{Pt}$. La pérdida de conducción protónica crece poco, por lo que se concluye que con poco metal, la pérdida es mayoritariamente cinética.
+
+Por otro lado, al disminuir la carga a su centésima parte, $\nu$ baja de 6,4 a 0,64. Esto quiere decir que la reacción pasa de concentrarse junto a la membrana a repartirse uniformemente por toda la ACL. Cuando la reacción es uniforme, un solo volumen de control caracteriza bien la ACL, por eso, a bajas cargas de Pt, el modelo concentrado y el 1D lineal dan resultados similares, presentando pérdidas de 58,85 mV y 59,04 mV, respectivamente.
+
+Sin embargo, cuando $\eta_{act}> 10$ mV, lo que ocurre bajo 0,02 mg/cm² (zona gris de la Figura 4), la forma lineal ya no es válida. El resultado lineal en 0,004 mg/cm² es una pérdida de 59,04 mV, mientras que la cinética de Butler-Volmer completa (que sí es válida), entrega una pérdida de 44,3 mV. Entonces, la cinética lineal sobrestima la pérdida en 15 mV aproximadamente. El caso base también usa cinética lineal, por lo que igual sobrestima las pérdidas.
+
+De todo este análisis, se puede extraer que el error del caso base cambia su fuente según la carga de Pt. Con cargas altas, el error aparece por el factor $2j_0$ en $\eta_{proton}$, y a cargas bajas, el error viene de linealizar la cinética. Esto explica que el error cambie de signo en la tabla de la sección 4.1, y no es concluyente para comparar cargas.
+
+
+### 4.4 Efecto de la AGDL y del espesor de la ACL
+
+![Transporte de H₂ en la AGDL](figures/P03_fig3_agdl.png)
+
+*Figura 3:* Transporte de hidrógeno gaseoso en la AGDL a distintas corrientes.
+
+A partir de la figura, se puede observar el efecto de la difusión de hidrógeno por la AGDL en función de la corriente. Con la saturación del modelo base ($s\approx$ 0,12), $c_{int}/c_{canal} \approx 1$ y la AGDL agrega sólo 0,004 mV de pérdida para una corriente de celda de 500 A/m², es decir, es despreciable. Esta pérdida sólo sube si la AGDL se encuentra inundada ($s>$ 0,9), como se observa en la figura. La conclusión de esto es que el transporte en la AGDL no limita el desempeño de la batería, lo cual es consistente con la corriente límite, cuyo valor base es de $i_{lim}$ ≈ 1,9 × 10⁶ A/m², que es mucho mayor a la corriente de operación (500 A/m²).
+
+![Modelo concentrado frente a 1D](figures/P03_fig2_concentrado_vs_1d.png)
+
+*Figura 2:* Comparación entre el modelo concentrado y modelo 1D.
+
+En esta figura, se aprecia el efecto del espesor de la ACL. Con un espesor menor (19 µm), la diferencia más grande entre el resultado del modelo 1D y el concentrado es de 27,6%, mientras que con un espesor tres veces mayor, esta diferencia sube a 33,3%. Esto ocurre porque con una ACL más gruesa, los protones deben recorrer más distancia a través del ionómero, entonces $\eta_{proton}$ sube y aumenta el error del factor $2j_0$.
 
 ## 5. Conclusiones, limitaciones y trabajo futuro
+
+
 
 ## 6. Estructura del repositorio y reproducción
 
