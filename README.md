@@ -2,7 +2,10 @@
 
 **Autor:** Martín Rebolledo · **Supervisor:** Cristóbal Castillo · IIQ3843, UC, 2026
 
-[Resumen de 3–4 frases: qué hiciste y el resultado principal]
+## Resumen
+
+En este proyecto, se desarrolla un modelo 1D del ánodo de una HVRFB usando como base el modelo concentrado de `rfbmodel1D`. En este, se resolvió la cinética HOR en modo descarga de la celda usando volúmenes finitos y acoplando la AGDL y ACL, hallando el perfil que muestra cómo se distribuye la reacción en la ACL.
+De este modelo, se obtuvo que la reacción se concentra junto a la membrana bajo las cargas estándar de platino, y que al reducirla hasta 0,04 mg/cm²,la reacción se distribuye mejor por la ACL y se sacrifica tan solo un 1% del voltaje total de la celda. Además, se descubrió una inconsistencia en el modelo caso base relativa al factor $2j_0$, el cual es una fuente de error a corregir. 
 
 ![Pérdida del ánodo frente a la carga de Pt](figures/P03_fig4_principal_carga_pt.png)
 
@@ -157,6 +160,43 @@ En conclusión, el modelo 1D permitió descubrir que se puede reducir la carga d
 
 ## 6. Estructura del repositorio y reproducción
 
+Este repositorio parte de la copia docente de `rfbmodel1D` (Barros et al., 2026a; licencia MIT), cuyo código no se modificó. Los archivos propios del proyecto son:
+
+| Archivo | Contenido |
+|---|---|
+| [`modelo.md`](modelo.md) | Modelo físico, esquema, modelo matemático y métodos numéricos |
+| [`src/anodo_1d.py`](src/anodo_1d.py) | Modelo 1D estacionario del ánodo (ACL + AGDL), solución analítica de referencia y pruebas de verificación |
+| [`notebooks/P03_Rebolledo.ipynb`](notebooks/P03_Rebolledo.ipynb) | Barrido de carga de Pt, comparación con el caso base, verificación (Tabla 1) y Figuras 1–4 |
+| [`figures/`](figures/) | Esquema del ánodo y Figuras 1–4 publicadas en este README |
+| [`README_curso.md`](README_curso.md) | README original de la copia docente del curso |
+
+### Requisitos
+
+Python 3.12 y las dependencias de `requirements.txt`.
+
+### Pasos
+
+```bash
+git clone https://github.com/martinrebolledo-cyber/P03-anodo-HVRFB.git
+cd P03-anodo-HVRFB
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e . && pip install -r requirements.txt && pip install ipykernel
+```
+
+Luego, abrir `notebooks/P03_Rebolledo.ipynb` en VS Code (o Jupyter), elegir el kernel `.venv` y ejecutar **Run All**. La primera ejecución toma alrededor de 1 minuto, porque simula la celda completa con `rfbmodel1D` para el caso base; después se reutiliza `resultados/P03_concentrado.csv`.
+
+Las tablas y figuras se guardan en `resultados/` (carpeta no versionada). Las figuras publicadas en este README son copias de esas salidas en `figures/`.
+
+| Salida | Descripción |
+|---|---|
+| `P03_tabla1_verificacion.csv` | Las 5 pruebas de verificación ([modelo.md](modelo.md), sección 4.5) |
+| `P03_tabla2_carga_pt.csv` | Pérdida del ánodo frente a la carga de Pt (sección 4.1) |
+| `P03_fig1_perfiles.png` | Perfiles η(z) y j_v(z) en la ACL, y c_H₂(y) en la AGDL |
+| `P03_fig2_concentrado_vs_1d.png` | Modelo concentrado frente a 1D para L_ACL = 19 y 57 µm |
+| `P03_fig3_agdl.png` | Pérdida agregada por la AGDL frente a la saturación y la corriente |
+| `P03_fig4_principal_carga_pt.png` | Figura principal: pérdida del ánodo frente a la carga de Pt |
+
+Prueba rápida del modelo 1D, sin el modelo de celda: `python src/anodo_1d.py`.
 
 
 ## Referencias
