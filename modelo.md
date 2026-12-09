@@ -16,7 +16,7 @@ Esta reacción ocurre gracias al catalizador de platino soportado en carbono (Pt
 
 De esta manera, el ánodo se puede descomponer en cuatro bloques que ilustran el viaje del hidrógeno y los protones:
 
-1. Canal: Alimentación de $\mathrm{H_2}$ gaseoso con una concentración de 42 mol/m$^3$ (Barros et al., 2026a).
+1. Canal: Alimentación de $\mathrm{H_2}$ gaseoso con una concentración de 42 mol/m³ (Barros et al., 2026a).
 2. Capa difusora (AGDL): Compuesta de fibras de carbono conductoras de electrones y porosas con $\epsilon_{AGDL} = 0{,}6$ y un espesor de 171 µm que distribuye el hidrógeno gaseoso en forma homogénea por todo el espacio transversal del ánodo hacia el catalizador o capa catalítica (Barros et al., 2026a).
 3. Capa catalítica (ACL): Es el corazón del ánodo donde ocurre la oxidación gracias al catalizador soportado de platino sobre carbono (Pt/C) combinado con el ionómero con su fracción volumétrica de $\epsilon_{io}=0{,}2$. Tiene un espesor de 19 µm. El carbono del soporte conduce electrones y el ionómero los protones. Su porosidad es de $\epsilon_{ACL} = 0{,}4$ (Barros et al., 2026a).
 4. Membrana: Compuesta de Nafion, es conductora de protones y hace de puente para estos desde el ánodo hacia el cátodo con conductividad $\kappa_{m} \approx 5$ S/m (Barros et al., 2026a) en la cara del ánodo, pero depende de la hidratación (Barros et al., 2026b).
@@ -25,13 +25,13 @@ Todos los parámetros dimensionales relativos al espesor y porosidad vienen del 
 
 Luego, habiendo entendido la estructura, el modelo considera su dominio en una sola dimensión que ilustra la trayectoria 1D del hidrógeno a través del espesor de las capas. Así, se definen dos variables clave:
 
-1. Variable $z$: Recorre ACL. Toma el valor $z = 0$ en la interfase AGDL/ACL, y toma el valor de $z = L_{ACL}$ al final de la ACL, cuando empieza la membrana.
+1. Variable $z$: Recorre ACL. Toma el valor $z = 0$ en la interfaz AGDL/ACL, y toma el valor de $z = L_{ACL}$ al final de la ACL, cuando empieza la membrana.
 2. Variable $y$: Recorre la AGDL desde la ACL hasta el canal de donde ingresa el hidrógeno. Entonces, $y=0$ en la ACL e $y=L_{AGDL}$ en el canal.
 
 En cuanto a los bordes del sistema (Barros et al., 2026b):
 
 1. El canal tiene concentración fija de hidrógeno por el suministro constante.
-2. Por la membrana sale toda la corriente iónica (protónica) $I$ de 500 A/m$^2$ en el modo descarga. 
+2. Por la membrana sale toda la corriente iónica (protónica) $I$ de 500 A/m² en el modo descarga. 
 3. En $z=0$ esta corriente es nula porque no entran protones a la AGDL. 
 4. La corriente electrónica sale hacia el circuito por el carbono. 
 
@@ -71,9 +71,9 @@ Los supuestos del modelo se resumen en la siguiente tabla:
 |Relación de Bruggeman $\kappa_{eff} = \kappa_m \epsilon_{io}^{1{,}5}$ |Corrección por porosidad y tortuosidad |Fuller & Harb (2018)|
 |Difusividad efectiva $D_{eff}=D_{H_2}[\epsilon_{AGDL} (1-s)]^{1{,}5}$| Correlación de Bruggeman y s del resultado de modelo base: efecto de los poros inundados |Barros et al. (2026a) y Fuller & Harb (2018)|
 |Cinética de Butler-Volmer y forma lineal |Se transfieren 2 electrones ($\alpha_a + \alpha_c = n =2$). La forma lineal es válida para $\eta<10$ mV porque $RT/F \approx 26$ mV que es mucho mayor a $\eta$ a la temperatura de la celda |Fuller & Harb (2018)|
-|Primer orden en $c_{H_2}$, con $c_{H_2}$ uniforme en ACL y la interfase |La ACL es mucho más delgada que la AGDL | Simplificación propia |
+|Primer orden en $c_{H_2}$, con $c_{H_2}$ uniforme en ACL y la interfaz |La ACL es mucho más delgada que la AGDL | Simplificación propia |
 |$j_0 \propto m_{Pt}$ con $i_{0,sp}$ y $a_{Pt}$ constantes al cambiar la carga|Ecuación 8 de Dickinson & Rodríguez (2024) muestra a través de $j_0 = i_{0,sp} \cdot m_{Pt} \cdot a_{Pt}$ que si estos se mantienen constantes, entonces $j_0$ escala linealmente con la carga de Pt|Dickinson & Rodríguez (2024)|
-|$j_0=12615$ A/m$^2$ de `params.py` corresponde a 0,4 mg Pt/cm$^2$|Los 0,4 mg Pt/cm$^2$ es la carga comercial estándar en electrodos de hidrógeno de HVRFB|Rubio-Garcia et al. (2020) y Sun et al. (2026)|
+|$j_0=12615$ A/m² de `params.py` corresponde a 0,4 mg Pt/cm²|Los 0,4 mg Pt/cm² es la carga comercial estándar en electrodos de hidrógeno de HVRFB|Rubio-Garcia et al. (2020) y Sun et al. (2026)|
 |$\kappa_m$ y s se toman de la simulación de celda completa |Permite el acople con `rfbmodel1D`|Barros et al. (2026a)|
 
 ## 2. Esquema físico
@@ -92,9 +92,9 @@ Cabe mencionar que tanto en el esquema como en el modelo se omiten los balances 
 
 ### 3.1 Caso base: modelo concentrado de rfbmodel1D
 
-El caso base es un modelo concentrado escrito en el código original. Este considera la capa catalítica como un solo volumen y la cinética ignora la concentración de hidrógeno en el canal.
+El caso base es un modelo concentrado escrito en el código original. Este considera la capa catalítica como un solo volumen y la cinética ignora la concentración de hidrógeno.
 
-Hace uso de la cinética de Butler-Volmer linealizada, ubicada en el bloque `BV lumped`, válida cuando $\eta \ll RT/F$. Esta permite calcular el sobrepotencial de activación mediante:
+Hace uso de la cinética de Butler-Volmer linealizada, ubicada en el bloque `BV_lumped`, válida cuando $\eta \ll RT/F$. Esta permite calcular el sobrepotencial de activación mediante:
 
 $$\eta_{act} = \frac{I\,RT}{j_0\,n\,F}$$
 
@@ -102,7 +102,7 @@ El caso base también utiliza la siguiente fórmula del bloque `update_BC_membra
 
 $$\eta_{proton} = \frac{I}{\kappa_{eff}\,c}\left[\coth(cL_{ACL}) - \frac{1}{cL_{ACL}}\right], \qquad c = \sqrt{\frac{2\,j_0\,n\,f}{\kappa_{eff}\,L_{ACL}}}$$
 
-De estas dos ecuaciones de identifica una discrepancia en el factor $2j_0$ de la segunda, el cual no está en la primera. Esto corresponde una brecha que vuelve necesario un nuevo modelo.
+De estas dos ecuaciones se identifica una discrepancia en el factor $2j_0$ de la segunda, el cual no está en la primera. Esto corresponde a una brecha que vuelve necesario un nuevo modelo.
 
 ### 3.2 Capa catalítica (ACL)
 
@@ -113,7 +113,7 @@ En la capa catalítica coexisten dos funciones en el dominio de $z \in [0, L_{AC
 
 Estas funciones se ven involucradas en 5 ecuaciones clave para construir el modelo.
 
-1. Conservación de carga: Viene del balance de protones en una sección infinitesimal de la ACL, donde los protones que salen de esta son los que entran más los que se generan por la reacción. Entonces, la derivada de $i$ es la velocidad de reacción por volumen vista como una corriente $j_v$ en A/m³. Notar que $\int j_v dz= I$, que es toda la corriente que se genera en la capa catalítica.
+1. Conservación de carga: Viene del balance de protones en una sección infinitesimal de la ACL, donde los protones que salen de esta son los que entran más los que se generan por la reacción. Entonces, la derivada de $i$ es la velocidad de reacción por volumen vista como una corriente $j_v$ en A/m³. Notar que $\int_0^{L_{ACL}} j_v\,dz = I$, que es toda la corriente que se genera en la capa catalítica.
 
 $$\frac{di}{dz} = j_v(\eta, c_{H_2})$$
 
@@ -146,7 +146,7 @@ $$j_v \approx A_v\,\frac{c_{H_2}}{c_{ref}}\,\eta, \qquad A_v = \frac{j_0\,n\,f}{
 
 Esto es válido en el caso base y al linealizar, $A_v$ cuantifica la corriente producida por volumen por volt de sobrepotencial (contiene a $n$ por $\alpha_a + \alpha_c = n$). Su utilidad consiste en que tiene solución analítica que se puede usar para verificar resultados del código. Además, para la carga de Pt estándar de 0,4 mg/cm², la forma lineal es válida, pero deja de serlo con cargas menores ($\eta$ sube). Esta misma se usa en el modelo concentrado en `BV_lumped`, donde se asume la carga de Pt estándar, por lo que la comparación es consistente.
 
-5. Condiciones de borde: Por último, las condiciones de borde presentes en la capa catalítica indican la cantidad de corriente protónica que hay en $z=0$ (interfase con AGDL) y al final de la capa ($z=L_{ACL}$), donde empieza la membrana. Se observan en la Figura 1.
+5. Condiciones de borde: Por último, las condiciones de borde presentes en la capa catalítica indican la cantidad de corriente protónica que hay en $z=0$ (interfaz con AGDL) y al final de la capa ($z=L_{ACL}$), donde empieza la membrana. Se observan en la Figura 1.
 
 $$i(0) = 0, \qquad i(L_{ACL}) = I$$
 
@@ -181,9 +181,9 @@ Donde $N_{H_2}$ es el flujo molar de hidrógeno que ingresa a la ACL. Este depen
 $$c_{int} = c_{canal} - \frac{I\,L_{AGDL}}{2F\,D_{eff}}$$
 
 
-La concentración en la interfase $c_{int}$ es la concentración en el canal menos la caída. Esta última es proporcional a la corriente y al espesor de la AGDL, pues si se requiere más corriente, se necesita un mayor gradiente para movilizar más gas, y si el espesor es mayor, cuesta más trabajo atravesarlo. Por otra parte, la caída es inversa a $D_{eff}$, pues si la difusión es mejor, menos caída hay. Por último, la concentración que finalmente llega a la ACL, es la que entra a $j_v$. Esto cierra el acople entre ambas capas, de modo que AGLD entrega $c_{int}$ y la ACL devuelve $N_{H_2}$
+La concentración en la interfaz $c_{int}$ es la concentración en el canal menos la caída. Esta última es proporcional a la corriente y al espesor de la AGDL, pues si se requiere más corriente, se necesita un mayor gradiente para movilizar más gas, y si el espesor es mayor, cuesta más trabajo atravesarlo. Por otra parte, la caída es inversa a $D_{eff}$, pues si la difusión es mejor, menos caída hay. Por último, la concentración que finalmente llega a la ACL, es la que entra a $j_v$. Esto cierra el acople entre ambas capas, de modo que la AGDL entrega $c_{int}$ y la ACL devuelve $N_{H_2}$.
 
-5. Corriente límite: Es la corriente máxima que puede sostener la AGDL por la limitación del transporte de masa. Ocurre a una $I$ tal que $c_{int}=0$, pues el consumo de la ACL es tal que no hay concentración en la interfase, entonces:
+5. Corriente límite: Es la corriente máxima que puede sostener la AGDL por la limitación del transporte de masa. Ocurre a una $I$ tal que $c_{int}=0$, pues el consumo de la ACL es tal que no hay concentración en la interfaz, entonces:
 
 $$i_{lim} = \frac{2F\,D_{eff}\,c_{canal}}{L_{AGDL}}$$
 
@@ -207,7 +207,7 @@ La expresión cumple tres hechos importantes:
 
 $$\eta_{total} = \eta(L_{ACL}) + \eta_{conc}$$
 
-Notar que $\eta$ es el sobrepotencial del ionómero evaluado en $z=L_{ACL}$ porque es donde este se conecta con la membrana, y, por ende, la diferencia de potencial que recibe toda la celda (recordar que el potencial del carbono es uniforme). Este $\eta(L_{ACL})=\eta_{proton}+\eta_{act}$ combina las pérdidas por la activación y conducción protónica y se suma aparte $\eta_{conc}$ porque es de otra capa.
+Notar que $\eta$ es el sobrepotencial evaluado en $z=L_{ACL}$ porque es donde este se conecta con la membrana, y, por ende, la diferencia de potencial que recibe toda la celda (recordar que el potencial del carbono es uniforme). Este $\eta(L_{ACL})=\eta_{proton}+\eta_{act}$ combina las pérdidas por la activación y conducción protónica y se suma aparte $\eta_{conc}$ porque es de otra capa.
 
 3. Separar pérdida cinética y de conducción protónica: La pérdida de la ACL es la suma de la cinética y la protónica:
 
@@ -225,7 +225,7 @@ Luego, la pérdida por conducción protónica es todo lo demás que se pierde, l
 
 $$\eta_{proton}=\eta(L_{ACL}) - \frac{I}{A_v L_{ACL}} = \frac{I}{\kappa_{eff}\,c}\left[\coth(\nu) - \frac{1}{\nu}\right]$$
 
-Esta expresión es consistente con el modelo base, ya que el término de la derecha coincide en cómo este define $\eta_{proton}$ con la diferencia de que este usa $2j_0$ en $c$, mientras que el modelo 1D usa $j_0$ (consistente con `BV_lumped`), revelando nuevamente la inconsistencia antes descrita. Cabe mencionar que esta es válida en la forma lineal con $c_{H_2} = c_{ref}$. Los otros parámetros de esta última expresión se definen más adelante.
+Esta expresión es consistente con el modelo base, ya que el término de la derecha coincide en cómo este define $\eta_{proton}$ con la diferencia de que este usa $2j_0$ en $c$, mientras que el modelo 1D usa $j_0$ (consistente con `BV_lumped`), revelando nuevamente la inconsistencia antes descrita. Cabe mencionar que esta es válida en la forma lineal con $c_{H_2} = c_{ref}$. Los otros parámetros de esta última expresión se definen en la sección 3.6.
 
 ### 3.5 Carga de platino
 
@@ -280,7 +280,7 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 | $j_0$ |Densidad de corriente de intercambio | A/m² | 12 615 |
 | $\eta$ |Sobrepotencial en la ACL | V | — |
 | $\kappa_m$ |Conductividad protónica de la membrana en la cara del ánodo| S/m | ≈ 5,0 |
-|$\sigma$ |Conductividad electrónica del carbono |S/m | - |
+|$\sigma$ |Conductividad electrónica del carbono |S/m | — |
 | $\kappa_{eff}$ |Conductividad efectiva del ionómero mediante la relación de Bruggeman| S/m | ≈ 0,45 |
 | $\epsilon_{io}$ |Fracción volumétrica del ionómero en la ACL | — | 0,2 |
 | $\epsilon_{AGDL}$ |Porosidad de AGDL | — | 0,6 |
@@ -297,7 +297,7 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 | $L_{AGDL}$ |Espesor de AGDL | m | 171 × 10⁻⁶ |
 | $n$ |Electrones transferidos por HOR | — | 2 |
 | $\alpha_a,\ \alpha_c$ |Coeficiente de transferencia anódico y catódico, respectivamente| — | 1 |
-| $A_v$ |Conductancia volumétrica de la reacción en la forma lineal | A/(m³·V) | $5 \cdot 10^{10} $ |
+| $A_v$ |Conductancia volumétrica de la reacción en la forma lineal | A/(m³·V) | ≈ 5,0 × 10¹⁰ |
 | $\nu$ |Variable adimensional del electrodo poroso (reacción contra conducción) | — | ≈ 6,4 |
 | $m_{Pt}$ |Carga de platino por unidad de área | mg/cm² | 0,4 |
 | $F$ |Constante de Faraday | C/mol | 96 485 |
@@ -305,12 +305,16 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 | $T$ |Temperatura de operación de la celda | K | 305,15 |
 | $f$ |Constante para los cálculos dada por $F/(RT)$ | V⁻¹ | ≈ 38 |
 | $z,\ y$ |Variables con dominio unidimensional de ACL y AGDL, respectivamente | m | — |
-|$\eta_{total},\ \eta_{act},\ \eta_{proton},\ \eta_{conc}$ | Sobrepotencial total, de activación, de conducción protónica y de concentración de hidrógeno, respectivamente |V | - |
-|$c$ |Constante de la solución analítica |m⁻¹ |$3{,}4\cdot 10^5$|
-|$i_{lim}$|Corriente límite de la AGDL|A/m²|$1{,}9\cdot 10^6$ |
-|$j_{0,base}$|Densidad de corriente de intercambio de referencia para 0,4 mg/cm²|A/m²|12615|
-|$i_{0,sp}$|Corriente de intercambio específica por área de Pt |A/m² Pt | - |
-|$a_{Pt}$|Área específica de Pt |m² Pt/g Pt | - |
+|$\eta_{total},\ \eta_{act},\ \eta_{proton},\ \eta_{conc}$ | Sobrepotencial total, de activación, de conducción protónica y de concentración de hidrógeno, respectivamente |V | — |
+|$c$ |Constante de la solución analítica |m⁻¹ |3,4 × 10⁵|
+|$i_{lim}$|Corriente límite de la AGDL|A/m²|≈ 1,9 × 10⁶|
+|$j_{0,base}$|Densidad de corriente de intercambio de referencia para 0,4 mg/cm²|A/m²|12 615|
+|$i_{0,sp}$|Corriente de intercambio específica por área de Pt |A/m² Pt | — |
+|$a_{Pt}$|Área específica de Pt |m² Pt/g Pt | — |
+
+## 4. Métodos numéricos
+
+
 
 
 ## Referencias
