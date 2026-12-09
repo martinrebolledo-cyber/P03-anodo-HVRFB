@@ -272,9 +272,45 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 
 ### 3.7 Nomenclatura
 
-
-
-
+| Símbolo | Significado | Unidad | Valor base |
+|---|---|---|---|
+| $I$ |Densidad de corriente que ingresa a la membrana desde la ACL| A/m² | 500 |
+| $i$ |Corriente protónica en una sección transversal $z$ de la ACL | A/m² | — |
+| $j_v$ |Generación volumétrica de corriente en la ACL | A/m³ | — |
+| $j_0$ |Densidad de corriente de intercambio | A/m² | 12 615 |
+| $\eta$ |Sobrepotencial en la ACL | V | — |
+| $\kappa_m$ |Conductividad protónica de la membrana en la cara del ánodo| S/m | ≈ 5,0 |
+|$\sigma$ |Conductividad electrónica del carbono |S/m | - |
+| $\kappa_{eff}$ |Conductividad efectiva del ionómero mediante la relación de Bruggeman| S/m | ≈ 0,45 |
+| $\epsilon_{io}$ |Fracción volumétrica del ionómero en la ACL | — | 0,2 |
+| $\epsilon_{AGDL}$ |Porosidad de AGDL | — | 0,6 |
+| $\epsilon_{ACL}$ |Porosidad de ACL | — | 0,4 |
+| $s$ |Fracción de poros de la AGDL rellenos de agua líquida| — | ≈ 0,12 |
+| $D_{H_2}$ |Difusividad del hidrógeno| m²/s | 1,055 × 10⁻⁴ |
+| $D_{eff}$ |Difusividad efectiva del gas en AGDL | m²/s | ≈ 4,0 × 10⁻⁵ |
+| $c_{H_2}$ |Concentración de hidrógeno en una sección transversal de la AGDL en la posición $y$ | mol/m³ | — |
+| $c_{canal}$ |Concentración de hidrógeno en el canal | mol/m³ | 42 |
+| $c_{ref}$ |Concentración de referencia de la cinética igual a la del canal | mol/m³ | 42 |
+| $c_{int}$ |Concentración de hidrógeno en la interfaz AGDL/ACL | mol/m³ | — |
+| $N_{H_2}$ |Flujo molar de hidrógeno entre AGDL y ACL | mol/(m²·s) | ≈ 2,6 × 10⁻³ |
+| $L_{ACL}$ |Espesor de ACL | m | 19 × 10⁻⁶ |
+| $L_{AGDL}$ |Espesor de AGDL | m | 171 × 10⁻⁶ |
+| $n$ |Electrones transferidos por HOR | — | 2 |
+| $\alpha_a,\ \alpha_c$ |Coeficiente de transferencia anódico y catódico, respectivamente| — | 1 |
+| $A_v$ |Conductancia volumétrica de la reacción en la forma lineal | A/(m³·V) | $5 \cdot 10^{10} $ |
+| $\nu$ |Variable adimensional del electrodo poroso (reacción contra conducción) | — | ≈ 6,4 |
+| $m_{Pt}$ |Carga de platino por unidad de área | mg/cm² | 0,4 |
+| $F$ |Constante de Faraday | C/mol | 96 485 |
+| $R$ |Constante de los gases ideales | J/(mol·K) | 8,314 |
+| $T$ |Temperatura de operación de la celda | K | 305,15 |
+| $f$ |Constante para los cálculos dada por $F/(RT)$ | V⁻¹ | ≈ 38 |
+| $z,\ y$ |Variables con dominio unidimensional de ACL y AGDL, respectivamente | m | — |
+|$\eta_{total},\ \eta_{act},\ \eta_{proton},\ \eta_{conc}$ | Sobrepotencial total, de activación, de conducción protónica y de concentración de hidrógeno, respectivamente |V | - |
+|$c$ |Constante de la solución analítica |m⁻¹ |$3{,}4\cdot 10^5$|
+|$i_{lim}$|Corriente límite de la AGDL|A/m²|$1{,}9\cdot 10^6$ |
+|$j_{0,base}$|Densidad de corriente de intercambio de referencia para 0,4 mg/cm²|A/m²|12615|
+|$i_{0,sp}$|Corriente de intercambio específica por área de Pt |A/m² Pt | - |
+|$a_{Pt}$|Área específica de Pt |m² Pt/g Pt | - |
 
 
 ## Referencias
