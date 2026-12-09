@@ -306,7 +306,7 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 | $f$ |Constante para los cálculos dada por $F/(RT)$ | V⁻¹ | ≈ 38 |
 | $z,\ y$ |Variables con dominio unidimensional de ACL y AGDL, respectivamente | m | — |
 |$\eta_{total},\ \eta_{act},\ \eta_{proton},\ \eta_{conc}$ | Sobrepotencial total, de activación, de conducción protónica y de concentración de hidrógeno, respectivamente |V | — |
-|$c$ |Constante de la solución analítica |m⁻¹ |3,4 × 10⁵|
+|$c$ |Constante de la solución analítica |m⁻¹ |≈ 3,4 × 10⁵|
 |$i_{lim}$|Corriente límite de la AGDL|A/m²|≈ 1,9 × 10⁶|
 |$j_{0,base}$|Densidad de corriente de intercambio de referencia para 0,4 mg/cm²|A/m²|12 615|
 |$i_{0,sp}$|Corriente de intercambio específica por área de Pt |A/m² Pt | — |
@@ -318,7 +318,7 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 
 La raíz del modelo 1D nace del modelo base de celda completa del curso. De este se desprende el caso base y los parámetros $\kappa_m$ y $s$. En este se discretiza la celda completa con volúmenes finitos (`fv_mesh`), se escribe el problema como un sistema DAE (de ecuaciones diferenciales algebraicas) en la forma $F(t,y,y')=0$ en `dae_residual_full_cell`. El sistema se integra en el tiempo con la librería `solve_dae` con el método BDF, que usa fórmulas de diferenciación hacia atrás, siendo implícito y estable para modelos rígidos y se integra con tolerancias `atol` y `rtol` (Barros et al., 2026a).
 
-El modelos base se usa como una descarga galvanostática, con $J = -500$ en el código, representando los $I = 500$ A/m² desde un SoC = 0,75. De la simulación, se obtiene $\kappa_m$ ≈ 5,0 S/m, $s$ ≈ 0,12 y las pérdidas de voltaje del modelo concentrado. Esta simulación se repitió para 5 valores distintos de $j_0$ (simulando diferentes cargas de platino) y dos espesores de ACL, cuyos resultados se observan en la Figura 2 del notebook (`notebooks/P03_Rebolledo.ipynb`) y se guardaron en `resultados/P03_concentrado.csv`.
+El modelo base se usa como una descarga galvanostática, con $J = -500$ en el código, representando los $I = 500$ A/m² desde un SoC = 0,75. De la simulación, se obtiene $\kappa_m$ ≈ 5,0 S/m, $s$ ≈ 0,12 y las pérdidas de voltaje del modelo concentrado. Esta simulación se repitió para 5 valores distintos de $j_0$ (simulando diferentes cargas de platino) y dos espesores de ACL, cuyos resultados se observan en la Figura 2 del notebook (`notebooks/P03_Rebolledo.ipynb`) y se guardaron en `resultados/P03_concentrado.csv`.
 
 ### 4.2 Discretización de la ACL por volúmenes finitos
 
