@@ -247,10 +247,10 @@ Si bien la IA entregó una respuesta satisfactoria en la mayoría de los casos, 
 - Claude utilizó $\alpha =$ 0,5, que es inconsistente con n = 2. Luego, lo corrigió a 1.
 - La IA sugirió que el error del caso base aumenta bajo cargas menores de Pt. Después, la IA notó que esto se contradecía con el gráfico. Esto permitió deducir que la fuente de error depende de la carga de platino y que no existe una relación continua y predecible de este.
 
-A pesar de esto, hubo una ocasión en la que la respuesta superó las expectativas. Esto ocurrió cuando Claude descubrió que el criterio de éxito interno de `fsolve` no era confiable, por lo que se prefirió utilizar una revisió explícita del residuo. Este hecho fue fundamental para la convergencia del código.
+A pesar de esto, hubo una ocasión en la que la respuesta superó las expectativas. Esto ocurrió cuando Claude descubrió que el criterio de éxito interno de `fsolve` no era confiable, por lo que se prefirió utilizar una revisión explícita del residuo. Este hecho fue fundamental para la convergencia del código.
 
-En conclusión, las respuestas de la IA fueron más que satisfractorias, pero todas deben revisarse con tal de no omitir detalles ni confiar a ciegas en sus conclusiones. Esta debe utilizarse con fin de optimizar el trabajo y acelerar ciertos pasos. 
+En conclusión, las respuestas de la IA fueron más que satisfactorias, pero todas deben revisarse con tal de no omitir detalles ni confiar a ciegas en sus conclusiones. Esta debe utilizarse con fin de optimizar el trabajo y acelerar ciertos pasos. 
 
-El uso de inteligencia artificial debe ser crítico, riguroso veraz y responsable. Durante la elaboración de este proyecto, se da fé de que se cumplieron los criterios de uso de IA, y se declaró según dicta el programa del curso y la integridad académica.
+El uso de inteligencia artificial debe ser crítico, riguroso veraz y responsable. Durante la elaboración de este proyecto, se da fe de que se cumplieron los criterios de uso de IA, y se declaró según dicta el programa del curso y la integridad académica.
 
 **Firma:** Martín Rebolledo
