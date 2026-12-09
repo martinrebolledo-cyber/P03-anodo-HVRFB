@@ -71,7 +71,7 @@ Los supuestos del modelo se resumen en la siguiente tabla:
 |Relación de Bruggeman $\kappa_{eff} = \kappa_m \epsilon_{io}^{1{,}5}$ |Corrección por porosidad y tortuosidad |Fuller & Harb (2018)|
 |Difusividad efectiva $D_{eff}=D_{H_2}[\epsilon_{AGDL} (1-s)]^{1{,}5}$| Correlación de Bruggeman y s del resultado de modelo base: efecto de los poros inundados |Barros et al. (2026a) y Fuller & Harb (2018)|
 |Cinética de Butler-Volmer y forma lineal |Se transfieren 2 electrones ($\alpha_a + \alpha_c = n =2$). La forma lineal es válida para $\eta<10$ mV porque $RT/F \approx 26$ mV que es mucho mayor a $\eta$ a la temperatura de la celda |Fuller & Harb (2018)|
-|Primer orden en $c_{H_2}$, con $c_{H_2}$ uniforme en ACL |La ACL es mucho más delgada que la AGDL | Simplificación propia |
+|Primer orden en $c_{H_2}$, con $c_{H_2}$ uniforme en ACL y la interfase |La ACL es mucho más delgada que la AGDL | Simplificación propia |
 |$j_0 \propto m_{Pt}$ con $i_{0,sp}$ y $a_{Pt}$ constantes al cambiar la carga|Ecuación 8 de Dickinson & Rodríguez (2024) muestra a través de $j_0 = i_{0,sp} \cdot m_{Pt} \cdot a_{Pt}$ que si estos se mantienen constantes, entonces $j_0$ escala linealmente con la carga de Pt|Dickinson & Rodríguez (2024)|
 |$j_0=12615$ A/m$^2$ de `params.py` corresponde a 0,4 mg Pt/cm$^2$|Los 0,4 mg Pt/cm$^2$ es la carga comercial estándar en electrodos de hidrógeno de HVRFB|Rubio-Garcia et al. (2020) y Sun et al. (2026)|
 |$\kappa_m$ y s se toman de la simulación de celda completa |Permite el acople con `rfbmodel1D`|Barros et al. (2026a)|
@@ -89,6 +89,117 @@ También se observan los dominios de $z$ en la ACL y de $y$ en la AGDL. Se ven l
 Cabe mencionar que tanto en el esquema como en el modelo se omiten los balances de energía y momentum. El de energía porque el modelo es isotérmico, y el de momentum porque el transporte es sólo por difusión, sin convección. Sólo se resuelven los balances de masa de hidrógeno y los balances de carga (relativo a los protones).
 
 ## 3. Modelo matemático
+
+### 3.1 Caso base: modelo concentrado de rfbmodel1D
+
+El caso base es un modelo concentrado escrito en el código original. Este considera la capa catalítica como un solo volumen y la cinética ignora la concentración de hidrógeno en el canal.
+
+Hace uso de la cinética de Butler-Volmer linealizada, ubicada en el bloque `BV lumped`, válida cuando $\eta \ll RT/F$. Esta permite calcular el sobrepotencial de activación mediante:
+
+$$\eta_{act} = \frac{I\,RT}{j_0\,n\,F}$$
+
+El caso base también utiliza la siguiente fórmula del bloque `update_BC_membrane_anode`, que es de electrodos porosos para el sobrepotencial por migración de protones:
+
+$$\eta_{proton} = \frac{I}{\kappa_{eff}\,c}\left[\coth(cL_{ACL}) - \frac{1}{cL_{ACL}}\right], \qquad c = \sqrt{\frac{2\,j_0\,n\,f}{\kappa_{eff}\,L_{ACL}}}$$
+
+De estas dos ecuaciones de identifica una discrepancia en el factor $2j_0$ de la segunda, el cual no está en la primera. Esto corresponde una brecha que vuelve necesario un nuevo modelo.
+
+### 3.2 Capa catalítica (ACL)
+
+En la capa catalítica coexisten dos funciones en el dominio de $z \in [0, L_{ACL}]$. Estas son:
+
+1. $i(z)$ en A/m²: Densidad de corriente por migración de protones. Mide cuánta corriente viaja por protones en una sección transversal de la ACL en la posición $z$.
+2. $\eta (z)$ en V: Es el sobrepotencial local, que varía porque varía el potencial del ionómero en la posición $z$, pues el del carbono es uniforme ($\sigma \gg \kappa$). En modo descarga, se define $\eta > 0$.
+
+Estas funciones se ven involucradas en 5 ecuaciones clave para construir el modelo.
+
+1. Conservación de carga: Viene del balance de protones en una sección infinitesimal de la ACL, donde los protones que salen de esta son los que entran más los que se generan por la reacción. Entonces, la derivada de $i$ es la velocidad de reacción por volumen vista como una corriente $j_v$ en A/m³. Notar que $\int j_v dz= I$, que es toda la corriente que se genera en la capa catalítica.
+
+$$\frac{di}{dz} = j_v(\eta, c_{H_2})$$
+
+2. Ley de Ohm en el ionómero: Los protones generados por la reacción se mueven por migración producto de un gradiente de potencial en el ionómero. Esta relación se puede expresar haciendo uso de la Ley de Ohm:
+
+$$i = \kappa_{eff}\,\frac{d\eta}{dz}$$
+
+Donde $\kappa_{eff}$ es una conductividad efectiva que viene de la relación de Bruggeman ya descrita.
+
+De esta expresión se desprende que, como $i > 0$, $\eta$ crece en dirección a la membrana, lo que implica que los protones que aparecen lejos de ella, deben recorrer una mayor distancia a través del ionómero, lo cual tiene un mayor costo o más sobrepotencial. En otras palabras, la generación de protones y la reacción misma se concentra junto a la membrana, por lo que $j_v$ es mayor en esta zona al crecer con $\eta$ (aproximadamente 3 µm).
+
+Combinando esta ecuación y la anterior, se obtiene:
+
+$$\kappa_{eff}\,\frac{d^2\eta}{dz^2} = j_v(\eta, c_{H_2})$$
+
+
+3. Cinética de Butler-Volmer: La tercera ecuación es la que permite cuantificar la corriente $j_v$. En esta, las dos variables a considerar son $\eta$ y $c_{H_2}$:
+
+$$j_v = \frac{j_0}{L_{ACL}}\left[\frac{c_{H_2}}{c_{ref}}\,e^{\alpha_a f \eta} - e^{-\alpha_c f \eta}\right], \qquad f = \frac{F}{RT}$$
+
+En la ecuación se identifica la rama anódica que caracteriza el aporte de HOR, mientras que el término de la rama catódica es el aporte de HER (reacción inversa). Como la batería está en modo descarga, domina HOR (HER es pequeña pero igual existe).
+
+Es relevante notar que $j_v$ crece de forma exponencial con $\eta$ y es proporcional a $c_{H_2}/c_{ref}$: a mayor hidrógeno, más rápida es la reacción. Cuando $c_{H_2}=c_{ref}$ y $\eta = 0$ el sistema está en equilibrio. Asumiendo que el Pt está distribuido en forma homogénea, el término $j_0/L_{ACL}$ es cómo se reparte la corriente de intercambio en el volumen de la ACL (A/m³). Cabe mencionar también que $\alpha_a = \alpha_c = 1$, $n=2$ y $f=F/RT \approx 38$ V⁻¹ a 32°C.
+
+Se considera que $c_{H_2}$ es uniforme en toda la ACL (para todo $z$), por lo que la concentración en la interfaz de la AGDL y ACL es igual a la de la ACL, $c_{int}=c_{H_2}$.
+
+4. Cinética de Butler-Volmer linealizada: Cuando $\eta \ll RT/F \approx 26$ mV, la ecuación anterior se puede linealizar a:
+
+$$j_v \approx A_v\,\frac{c_{H_2}}{c_{ref}}\,\eta, \qquad A_v = \frac{j_0\,n\,f}{L_{ACL}} \quad (\text{forma lineal})$$
+
+Esto es válido en el caso base y al linealizar, $A_v$ cuantifica la corriente producida por volumen por volt de sobrepotencial (contiene a $n$ por $\alpha_a + \alpha_c = n$). Su utilidad consiste en que tiene solución analítica que se puede usar para verificar resultados del código. Además, para la carga de Pt estándar de 0,4 mg/cm², la forma lineal es válida, pero deja de serlo con cargas menores ($\eta$ sube). Esta misma se usa en el modelo concentrado en `BV_lumped`, donde se asume la carga de Pt estándar, por lo que la comparación es consistente.
+
+5. Condiciones de borde: Por último, las condiciones de borde presentes en la capa catalítica indican la cantidad de corriente protónica que hay en $z=0$ (interfase con AGDL) y al final de la capa ($z=L_{ACL}$), donde empieza la membrana. Se observan en la Figura 1.
+
+$$i(0) = 0, \qquad i(L_{ACL}) = I$$
+
+Ambas se miden en A/m², siendo nula al inicio de la ACL (AGDL no tiene ionómero, no conduce protones) y de 500 A/m² al final. En toda la simulación, estas dos condiciones imponen la corriente y son necesarias para resolver $\eta(z)$, ya que la ecuación combinada es de segundo orden.
+
+### 3.3 Capa difusora (AGDL)
+
+La AGDL se rige con una física más simple que la ACL, pues el único fenómeno que hay en esta es la difusión de hidrógeno gaseoso. Las ecuaciones de esta sección buscan cuantificar la cantidad de hidrógeno que logra atravesar la AGDL y finalmente llega a la ACL. Por ello, la AGDL se estudia con el dominio de la variable unidimensional $y \in [0,L_{AGDL}]$, que toma el valor de 0 en la cara de la ACL y $L_{AGDL}$ en el canal. Luego, en la AGDL, se define la función $c_{H_2}(y)$ que crece a medida que aumenta $y$ (ya que el flujo de hidrógeno se mueve en dirección contraria al crecimiento de $y$, ver Figura 1). Esta física es descrita por 5 ecuaciones:
+
+1. Difusión por Ley de Fick: En la AGDL, el régimen es estacionario y no hay reacciones ni convección, por lo que el transporte se simplifica y la Ley de Fick queda:
+
+$$\frac{d}{dy}\left(D_{eff}\,\frac{dc_{H_2}}{dy}\right) = 0$$
+
+Corresponde a un balance de masa del $H_2$ donde todo lo que entra en $y$ es igual a lo que sale, por lo que el flujo es constante en toda la AGDL. Además, el transporte depende de $D_{eff}$, que es constante. Estos dos hechos hacen que el perfil sea lineal. La difusión efectiva viene del supuesto mencionado (sección 1.3):
+
+$$D_{eff} = D_{H_2}\,[\epsilon_{AGDL}(1-s)]^{1{,}5}$$
+
+En esta expresión está incluida la difusividad del hidrógeno, la corrección de Bruggeman por tortuosidad, el parámetro $s$ (que viene del transporte de agua de `rfbmodel1D`) y la porosidad $\epsilon_{AGDL}$. Esto es necesario ya que el gas en la realidad difunde más lento producto de los poros y el agua.
+
+2. Condición del canal: Funciona como una condición de borde impuesta para el dominio de $y$. La concentración de hidrógeno en el canal es (ver Figura 1):
+
+$$c_{H_2}(L_{AGDL}) = c_{canal} = 42\ \mathrm{mol/m^3}$$
+
+3. Condición en la cara de ACL: Es la condición de borde de $y=0$ y la que conecta la AGDL con ACL:
+
+$$D_{eff}\left.\frac{dc_{H_2}}{dy}\right|_{y=0} = N_{H_2} = \frac{I}{2F}$$
+
+Donde $N_{H_2}$ es el flujo molar de hidrógeno que ingresa a la ACL. Este depende de la reacción, la cual exige una cantidad para generar $I=500$ A/m². Por Ley de Faraday, cada molécula de $H_2$ entrega 2 electrones, por lo que se consumen $I/(2F)$ moles de hidrógeno para cubrir dicha corriente, por metro cuadrado y por segundo. Como el hidrógeno va en dirección opuesta al valor de $y$, la concentración aumenta hacia el canal y $dc/dy > 0$, por lo que la ecuación queda positiva. Por último, recordar la relación $\int_0^{L_{ACL}} j_v\,dz = I$, la cual en el código se utiliza en esta ecuación para calcular $I/(2F)$, acoplando ambas capas.
+
+4. Concentración en la interfaz: Viene de la linealidad del perfil de concentración en la AGDL, y se puede entender como la solución analítica de los tres puntos anteriores (ecuación 1 y condiciones de borde). 
+
+$$c_{int} = c_{canal} - \frac{I\,L_{AGDL}}{2F\,D_{eff}}$$
+
+
+La concentración en la interfase $c_{int}$ es la concentración en el canal menos la caída. Esta última es proporcional a la corriente y al espesor de la AGDL, pues si se requiere más corriente, se necesita un mayor gradiente para movilizar más gas, y si el espesor es mayor, cuesta más trabajo atravesarlo. Por otra parte, la caída es inversa a $D_{eff}$, pues si la difusión es mejor, menos caída hay. Por último, la concentración que finalmente llega a la ACL, es la que entra a $j_v$. Esto cierra el acople entre ambas capas, de modo que AGLD entrega $c_{int}$ y la ACL devuelve $N_{H_2}$
+
+5. Corriente límite: Es la corriente máxima que puede sostener la AGDL por la limitación del transporte de masa. Ocurre a una $I$ tal que $c_{int}=0$, pues el consumo de la ACL es tal que no hay concentración en la interfase, entonces:
+
+$$i_{lim} = \frac{2F\,D_{eff}\,c_{canal}}{L_{AGDL}}$$
+
+No existe una corriente físicamente posible que sea mayor a $i_{lim}$ porque sería con concentración negativa. El código previene esto, deteniendo el cálculo si $I \geq i_{lim}$, funcionando como un criterio de verificación del modelo.
+
+
+### 3.4 Descomposición de las pérdidas
+
+
+
+### 3.5 Carga de platino
+
+### 3.6 Solución analítica de referencia
+
+### 3.7 Nomenclatura
+
 
 
 
