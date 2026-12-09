@@ -248,7 +248,27 @@ En conclusión, disminuir la carga de platino aumenta la pérdida, pero también
 
 ### 3.6 Solución analítica de referencia
 
+La solución analítica exacta de referencia tiene el rol de verificar los resultados del código y las conclusiones del modelo. En particular, respaldar el hecho de que la reacción se concentra en 3 µm de la ACL junto a la membrana. 
 
+Esta solución es válida bajo la forma de cinética lineal y con $c_{H_2}=c_{ref}$ uniforme. Con estos supuestos, la ecuación diferencial que gobierna el modelo queda:
+
+$$\kappa_{eff}\,\frac{d^2\eta}{dz^2} = A_v\,\eta$$
+
+Luego, las condiciones de borde generan que $d\eta /dz = 0$ en $z=0$ dado que $i(0)=0$. Y también que $\kappa_{eff} d\eta /dz = I$ en $z=L_{ACL}$. Así, la solución analítica es:
+
+$$\eta(z) = \frac{I\,\cosh(cz)}{\kappa_{eff}\,c\,\sinh(cL_{ACL})}, \qquad c = \sqrt{\frac{A_v}{\kappa_{eff}}}, \qquad \nu = cL_{ACL} = L_{ACL}\sqrt{\frac{A_v}{\kappa_{eff}}}$$
+
+En esta expresión aparece nuevamente la variable adimensional $\nu$. El valor que esta toma entrega información clave del comportamiento electroquímico de la capa catalítica (Fuller & Harb, 2018):
+
+- El valor de $\nu^2$ permite comparar la velocidad de reacción dada por $A_v$ con la conducción protónica dada por $\kappa_{eff}$.
+- Si $\nu \ll 1$, entonces el perfil de la reacción es uniforme por la ACL y $\eta_{proton}$ es baja.
+- Si $\nu \gg 1$, entonces el perfil no es uniforme y la reacción se concentra junto a la membrana.
+
+Usando lo anterior en el caso base, $\kappa_{eff} \approx 0{,}45$ S/m y $\nu \approx 6{,}4$ (calculados con los parámetros de la sección 1.1), lo cual da una profundidad de penetración de $1/c = L_{ACL}/\nu \approx 3$ µm, lo cual se aprecia en la Figura 1 y corresponde a la zona de la ACL en la que se concentra la mayoría de la reacción. Además, al calcular $\eta(0)/\eta(L_{ACL})=1/\cosh(\nu)\approx 0{,}003$, se observa que, como en la forma lineal $j_v \propto \eta$, la reacción en $z=0$ es unas 300 veces más lenta que en la zona de mayor actividad de los 3 µm junto a la membrana.
+
+Por otro lado, si se usa $2j_0$ del caso base, los resultados cambian. En este caso, $\nu \approx 9$, subestimando el espesor de la capa de mayor actividad. Así mismo, si se disminuye la carga de Pt a 0,004 mg/cm², $\nu \approx 0{,}64$, lo que distribuye casi uniformemente la reacción en toda la ACL.
+
+Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ cuya diferencia con la fórmula analítica genera un error de 0,46 %. 
 
 ### 3.7 Nomenclatura
 
