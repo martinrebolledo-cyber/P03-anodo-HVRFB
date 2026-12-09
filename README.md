@@ -129,9 +129,35 @@ En esta figura, se aprecia el efecto del espesor de la ACL. Con un espesor menor
 
 ## 5. Conclusiones, limitaciones y trabajo futuro
 
+Luego de todos los resultados, se puede responder a la pregunta del proyecto, al concluir que:
 
+1. Disminuir la carga de Pt cuesta poco hasta 0,04 mg/cm². Así, la pérdida del ánodo queda en un 1% del voltaje de la celda (aumenta 7,5 mV). Con cargas menores de hasta 0,004 mg/cm², el voltaje perdido sube a un 4% (aumenta 41 mV).
+2. El código base tiene un error sistemático por usar el factor $2j_0$. Ejecutándolo con la carga estándar de 0,4 mg/cm², el modelo concentrado subestima $\eta_{proton}$ en un 25%, y el error aumenta entre ambos modelos hasta un 33% al triplicar el espesor de la ACL.
+3. La fuente del error del caso base depende de la carga de Pt. Con cargas altas, cercanas a 0,4 mg/cm², el error aparece por la conducción protónica producto de $2j_0$. Con cargas bajas de hasta 0,004 mg/cm², el error viene de linealizar la cinética. Por eso, el modelo concentrado no sirve para comparar cargas.
+4. La AGDL no limita el desempeño en las condiciones de la batería. Bajo la inundación y corriente de operación, la AGDL no entrega pérdidas relevantes al ánodo.
+
+No obstante, el modelo tiene sus limitaciones:
+
+- Supone un anclaje de $j_0$ = 12 615 A/m², que equivale a la carga estándar de 0,4 mg/cm². Si bien la tendencia entre $j_0$ y $m_{Pt}$ es consistente, una estimación de $j_0$ hecha con la ecuación 8 de Dickinson & Rodríguez (2024), entrega un $j_0$ 4,6 veces menor al utilizado, por lo que la pérdida absoluta está anclada a una incertidumbre a ser corregida.
+- Se asume que $i_{0,sp}$ y $a_{Pt}$ son constantes, pero en la realidad, dependen de cada electrodo y en la forma en la que se fabrica.
+- El modelo base usa $D_{H_2}=D_{vw}$, es decir, que la difusividad del hidrógeno es igual a la del vapor de agua. Este hecho no cambia las conclusiones ya que se demostró que la AGDL no limita la celda. 
+- El modelo está en estado estacionario, isotérmico y en modo descarga, evaluando solo HOR bajo condiciones controladas e ideales. En la realidad, la batería puede calentarse o enfriarse, alterando la cinética, y el régimen no necesariamente ser estacionario, y también, esta celda puede operar en modo descarga o carga (cinética HER).
+- Se omite el efecto del envenenamiento de Pt y el crossover, cosas que sí ocurren en la realidad.
+- Los parámetrso $\kappa_m$ y $s$ vienen de un solo punto de operación, pero pueden cambiar según las condiciones de la batería (corriente y SoC).
+
+Ante todas estas limitaciones actuales, se propone para un trabajo futuro:
+
+- Recalibrar la relación $j_0$ y carga de platino con datos experimentales precisos y con electrodos de cargas bajas de Pt.
+- Simular la configuración de carga con cinética HER, otros valores de I y SoC.
+- Acoplar el modelo 1D en `rfbmodel1D` y corregir la inconsistencia del factor $2j_0$ en el código base.
+- Considerar la degradación del Pt por envenenamiento y crossover.
+- Simular el régimen transiente y el modelo no isotérmico.
+
+En conclusión, el modelo 1D permitió descubrir que se puede reducir la carga de Pt sin una pérdida de voltaje apreciable dentro de la celda (1% con 10 veces menos de Pt respecto a lo estándar), lo que da paso a redistribuir mejor el metal y, por ejemplo, crear más baterías al usar menos por cada una, aportando a la transición energética de Chile.
 
 ## 6. Estructura del repositorio y reproducción
+
+
 
 ## Referencias
 
