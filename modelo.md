@@ -396,7 +396,7 @@ Finalmente, el problema numérico se puede definir como estable debido a cuatro 
 ## Referencias
 
 - Barros, J., Huerta Pérez, F. A. L., & Pino-Muñoz, C. A. (2026a). *rfbmodel-1D* (v1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.22274872
-- Barros, J., Huerta, F., & Pino-Muñoz, C. A. (2026b). *Dynamic water transport and the impact of membrane structural changes in H₂-X flow batteries* [Manuscrito].
+- Barros, J., Huerta Pérez, F. A. L., & Pino-Muñoz, C. A. (2026b). *Dynamic water transport and the impact of membrane structural changes in H₂-X flow batteries* [Manuscrito no publicado]. Material del curso IIQ3843, Pontificia Universidad Católica de Chile.
 - Dickinson, E. J. F., & Rodríguez, O. (2024). Review—Modelling catalyst layer performance in device-scale polymer electrolyte membrane fuel cell simulation. *Journal of The Electrochemical Society, 171*(6), 064507. https://doi.org/10.1149/1945-7111/ad5408
 - Fuller, T. F., & Harb, J. N. (2018). *Electrochemical Engineering*. John Wiley & Sons.
 - IIQ3843. (2026). *P03 — Resistencias de transporte en la AGDL y la ACL del ánodo (versión 2, reducida)* [Guía de proyecto]. Pontificia Universidad Católica de Chile. Archivo `docs/proyectos/P03_anodo.md` del repositorio del curso.

@@ -13,7 +13,7 @@ De este modelo, se obtuvo que la reacción se concentra junto a la membrana bajo
 
 ## 1. La tecnología y su impacto en la transición energética
 
-La energía solar y eólica son las fuentes limpias y renovables de mayor protagonismo en el país, concentrando un 48,4% de la capacidad instalada a agosto de 2026 (ACERA, 2026), pero aportan solo un 34,2% de la generación real entre julio y septiembre de 2026 (CEN, 2026). Esto ocurre porque estas fuentes no están disponibles siempre, y como parte de los excedentes diurnos se recortan y el consumo continúa en las horas nocturnas, es necesario un sistema de almacenamiento de larga duración.
+La energía solar y eólica son las fuentes limpias y renovables de mayor protagonismo en el país, concentrando un 48,4% de la capacidad instalada a agosto de 2026 (ACERA, 2026), pero aportan solo un 34,2% de la generación real entre julio y septiembre de 2026 (Coordinador Eléctrico Nacional [CEN], 2026). Esto ocurre porque estas fuentes no están disponibles siempre, y como parte de los excedentes diurnos se recortan y el consumo continúa en las horas nocturnas, es necesario un sistema de almacenamiento de larga duración.
 
 Entre las tecnologías de almacenamiento, las baterías de flujo redox de vanadio (VRFB) son una opción viable debido a que logran separar potencia y energía, tienen madurez tecnológica, buen escalamiento y larga vida útil (Rubio-Garcia et al., 2020, p. 1; Aluko & Knight, 2023). Sin embargo, presentan dos problemas clave:
 
@@ -39,7 +39,7 @@ El modelo base es útil como punto de inicio, pero no basta para el objetivo del
 3. Es inconsistente internamente: Usa $j_0$ en el cálculo de $\eta_{act}$ en `BV_lumped`, pero $2j_0$ en $\eta_{proton}$ en `update_BC_membrane_anode`.
 4. Usa $j_0$ como proxy de la carga de platino. No tiene la carga como un parámetro ni la relaciona con $j_0$ (Dickinson & Rodríguez, 2024).
 
-Por otro lado, al bajar la carga de platino, no solo aumenta la pérdida $\eta_{act}$, sino que también cambia el perfil de la reacción a lo largo de la ACL, lo cual se corrobora con el valor de $\nu$ (Fuller & Harb, 2018). El modelo concentrado no puede describir este fenómeno, por lo que su error se difícil de predecir con la carga de platino y no es confiable en todo el rango.
+Por otro lado, al bajar la carga de platino, no solo aumenta la pérdida $\eta_{act}$, sino que también cambia el perfil de la reacción a lo largo de la ACL, lo cual se corrobora con el valor de $\nu$ (Fuller & Harb, 2018). El modelo concentrado no puede describir este fenómeno, por lo que su error es difícil de predecir con la carga de platino y no es confiable en todo el rango.
 
 Así, el modelo 1D busca cerrar esta brecha al evaluar el comportamiento del ánodo en 1D, acoplando la cinética de la ACL con la difusión de la AGDL con $j_0$ como una función de $m_{Pt}$.
 
@@ -146,7 +146,7 @@ No obstante, el modelo tiene sus limitaciones:
 - El modelo base usa $D_{H_2}=D_{vw}$, es decir, que la difusividad del hidrógeno es igual a la del vapor de agua. Este hecho no cambia las conclusiones ya que se demostró que la AGDL no limita la celda. 
 - El modelo está en estado estacionario, isotérmico y en modo descarga, evaluando solo HOR bajo condiciones controladas e ideales. En la realidad, la batería puede calentarse o enfriarse, alterando la cinética, y el régimen no necesariamente ser estacionario, y también, esta celda puede operar en modo descarga o carga (cinética HER).
 - Se omite el efecto del envenenamiento de Pt y el crossover, cosas que sí ocurren en la realidad.
-- Los parámetrso $\kappa_m$ y $s$ vienen de un solo punto de operación, pero pueden cambiar según las condiciones de la batería (corriente y SoC).
+- Los parámetros $\kappa_m$ y $s$ vienen de un solo punto de operación, pero pueden cambiar según las condiciones de la batería (corriente y SoC).
 
 Ante todas estas limitaciones actuales, se propone para un trabajo futuro:
 
@@ -204,11 +204,9 @@ Prueba rápida del modelo 1D, sin el modelo de celda: `python src/anodo_1d.py`.
 - ACERA A.G. (2026). *Capacidad instalada agosto 2026* [Estadísticas]. Recuperado en noviembre de 2026 de https://www.acera.cl/centro-de-informacion/
 - Aluko, A., & Knight, A. (2023). A review on vanadium redox flow battery storage systems for large-scale power systems application. *IEEE Access, 11*, 13773–13793. https://doi.org/10.1109/ACCESS.2023.3243800
 - Barros, J., Huerta Pérez, F. A. L., & Pino-Muñoz, C. A. (2026a). *rfbmodel-1D* (v1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.22274872
-- Barros, J., Huerta, F., & Pino-Muñoz, C. A. (2026b). *Dynamic water transport and the impact of membrane structural changes in H₂-X flow batteries* [Manuscrito].
 - Coordinador Eléctrico Nacional. (2026). *Gráficos del SEN: generación real por tecnología y región, 01/07/2026–30/09/2026* [Plataforma de datos]. Recuperado en noviembre de 2026 de https://www.coordinador.cl/graficos-del-sen/
 - Dickinson, E. J. F., & Rodríguez, O. (2024). Review—Modelling catalyst layer performance in device-scale polymer electrolyte membrane fuel cell simulation. *Journal of The Electrochemical Society, 171*(6), 064507. https://doi.org/10.1149/1945-7111/ad5408
 - Fuller, T. F., & Harb, J. N. (2018). *Electrochemical Engineering*. John Wiley & Sons.
-- IIQ3843. (2026). *P03 — Resistencias de transporte en la AGDL y la ACL del ánodo (versión 2, reducida)* [Guía de proyecto]. Pontificia Universidad Católica de Chile. Archivo `docs/proyectos/P03_anodo.md` del repositorio del curso.
 - Kear, G., Shah, A. A., & Walsh, F. C. (2012). Development of the all-vanadium redox flow battery for energy storage: a review of technological, financial and policy aspects. *International Journal of Energy Research, 36*, 1105–1120. https://doi.org/10.1002/er.1863
 - Rubio-Garcia, J., Cui, J., Parra-Puerto, A., & Kucernak, A. (2020). Hydrogen/vanadium hybrid redox flow battery with enhanced electrolyte concentration. *Energy Storage Materials, 31*, 1–10. https://doi.org/10.1016/j.ensm.2020.05.031
 - Sun, Y., Brandon, N., Weiss, D., & Kucernak, A. (2026). The importance of non-ideality of protons and water in the open circuit potential modelling of redox flow battery aqueous electrolytes. *Journal of Power Sources, 661*, 238590. https://doi.org/10.1016/j.jpowsour.2025.238590
@@ -238,16 +236,16 @@ Prueba rápida del modelo 1D, sin el modelo de celda: `python src/anodo_1d.py`.
 
 **b) Cómo usé la información entregada por la IA:**
 
-La IA entregó información vital con la cual fue posible la elaboración de todo el proyecto. Sin ella, la ejecución del código así como el análisis numérico eficaz habría sido mucho más lento. Se da fé de que toda la información que entregó la IA en sus outputs es coherente con la física y ecuaciones vistas en clase. Así mismo, los métodos numéricos demostraron una convergencia y coherencia bajo las distintas pruebas realizadas, por lo que, para este proyecto, las conclusiones son confiables.
+La IA entregó información vital con la cual fue posible la elaboración de todo el proyecto. Sin ella, la ejecución del código así como el análisis numérico eficaz habría sido mucho más lento. Se da fe de que la mayoría de la información que entregó la IA en sus outputs es coherente con la física y ecuaciones vistas en clase. Así mismo, los métodos numéricos demostraron una convergencia y coherencia bajo las distintas pruebas realizadas, por lo que, para este proyecto, las conclusiones son confiables.
 
 La IA fue clave para orientar todo el proyecto, así como el dominio propio de los contenidos. Gracias a su aporte, se pudo comprender con éxito los métodos numéricos empleados y el acople de ecuaciones en el modelo, así como los criterios y razonamiento usados para la validación de todo el proyecto.
 
 **c) Reflexión:** 
 
-Si bien la IA entregó una respuesta satisfactoria en la mayoría de los casos, hubo un par de ocasiones cuya respuesta no fue lo que se esperaba, pero corrigió su error al hacérselo notar. Esto fue:
+Si bien la IA entregó una respuesta satisfactoria en la mayoría de los casos, hubo un par de ocasiones cuya respuesta no fue lo que se esperaba:
 
 - Claude utilizó $\alpha =$ 0,5, que es inconsistente con n = 2. Luego, lo corrigió a 1.
-- La IA sugirió que el error del caso base aumenta bajo cargas menores de Pt, lo cual se contradecía con el gráfico. Esto permitió deducir que la fuente de error depende de la carga de platino y que no existe una relación continua y predecible de este.
+- La IA sugirió que el error del caso base aumenta bajo cargas menores de Pt. Después, la IA notó que esto se contradecía con el gráfico. Esto permitió deducir que la fuente de error depende de la carga de platino y que no existe una relación continua y predecible de este.
 
 A pesar de esto, hubo una ocasión en la que la respuesta superó las expectativas. Esto ocurrió cuando Claude descubrió que el criterio de éxito interno de `fsolve` no era confiable, por lo que se prefirió utilizar una revisió explícita del residuo. Este hecho fue fundamental para la convergencia del código.
 
