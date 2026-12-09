@@ -314,8 +314,84 @@ Finalmente, con la forma lineal, el modelo numérico calcula un $\eta_{proton}$ 
 
 ## 4. Métodos numéricos
 
+### 4.1 Modelo base: rfbmodel1D
 
+La raíz del modelo 1D nace del modelo base de celda completa del curso. De este se desprende el caso base y los parámetros $\kappa_m$ y $s$. En este se discretiza la celda completa con volúmenes finitos (`fv_mesh`), se escribe el problema como un sistema DAE (de ecuaciones diferenciales algebraicas) en la forma $F(t,y,y')=0$ en `dae_residual_full_cell`. El sistema se integra en el tiempo con la librería `solve_dae` con el método BDF, que usa fórmulas de diferenciación hacia atrás, siendo implícito y estable para modelos rígidos y se integra con tolerancias `atol` y `rtol` (Barros et al., 2026a).
 
+El modelos base se usa como una descarga galvanostática, con $J = -500$ en el código, representando los $I = 500$ A/m² desde un SoC = 0,75. De la simulación, se obtiene $\kappa_m$ ≈ 5,0 S/m, $s$ ≈ 0,12 y las pérdidas de voltaje del modelo concentrado. Esta simulación se repitió para 5 valores distintos de $j_0$ (simulando diferentes cargas de platino) y dos espesores de ACL, cuyos resultados se observan en la Figura 2 del notebook (`notebooks/P03_Rebolledo.ipynb`) y se guardaron en `resultados/P03_concentrado.csv`.
+
+### 4.2 Discretización de la ACL por volúmenes finitos
+
+Este método ya es propio del modelo 1D. Lo primero que se hace es subdividir la ACL en $N$ volúmenes de igual espesor $\Delta z = L_{ACL}/N$. Luego, la incógnita es el sobrepotencial $\eta_k$ en el centro de cada volumen de control, y se calcula $i$ en las caras entre volúmenes. 
+
+Para ello, se usa la Ley de Ohm escrita con diferencias. Las condiciones de borde entran como corriente impuesta en los extremos de la ACL, $i=0$ junto a la AGDL e $i=I$ junto a la membrana:
+
+$$i_{k+1/2} = \kappa_{eff}\,\frac{\eta_{k+1} - \eta_k}{\Delta z}, \qquad i_{1/2} = 0, \qquad i_{N+1/2} = I$$
+
+Por otro lado, se aplica la ecuación de conservación de carga a cada volumen, donde lo que sale por la derecha menos lo que entra por la izquierda menos lo que se genera debe ser nulo. Escribiéndola como diferencias y definiendo el residuo $R_k$ del volumen $k$ como lo que falta para cumplir la igualdad anterior, se obtiene:
+
+$$R_k = i_{k+1/2} - i_{k-1/2} - j_v(\eta_k, c_{int})\,\Delta z = 0, \qquad k = 1, \dots, N$$
+
+El método de volúmenes finitos es válido ya que conserva la carga y es el mismo que el del modelo base. Al sumar todos los residuos, las corrientes se cancelan de a pares de modo que $I -\sum j_v \Delta z = 0$, es decir, la carga se conserva sin importar el valor de $N$.
+
+El último volumen tiene su $\eta_N$ al centro y no en la cara con la membrana, por lo que se extrapola media celda con la condición de borde para corregir este detalle: $\eta (L_{ACL})=\eta_N + I \Delta z/(2\kappa_{eff})$. Para todos los resultados, se usó una malla de $N=100$ volúmenes finitos.
+
+### 4.3 Acople con la AGDL
+
+Como la solución de la sección 3.3 muestra que el perfil de AGDL es lineal, no es necesario discretizarlo, pues tiene una solución exacta. Solo se añade la incógnita $c_{int}$ con una ecuación extra:
+
+$$R_{N+1} = c_{int} - \left(c_{canal} - \frac{N_{H_2}\,L_{AGDL}}{D_{eff}}\right) = 0, \qquad N_{H_2} = \frac{1}{2F}\sum_{k=1}^{N} j_{v,k}\,\Delta z$$
+
+En esta, se calcula $N_{H_2}$ con lo que se consume en la ACL (que depende de $j_v$) y con este se obtiene $c_{int}$. Luego, $c_{int}$ vuelve a entrar en $j_v$, por lo que ambas capas se resuelven a la vez y en ambos sentidos, es decir, están acopladas.
+
+La AGDL también se resuelve con volúmenes finitos (con $N_{AGDL}=50$) para verificar el modelo. Se puede comprobar que el flujo que ingresa por el canal es igual a $I/(2F)$.
+
+### 4.4 Sistema no lineal y solver
+
+Hasta ahora, existen $N+1$ incógnitas por los $N$ valores de $\eta$ y $c_{int}$ y $N+1$ residuos. Usando Butler-Volmer completa, la cinética es no lineal y el sistema deja de ser lineal. Por ello, se resuelve con `scipy.optimize.fsolve`, que es un método tipo Newton que ajusta las incógnitas hasta que todos los residuos son aproximadamente nulos.
+
+Para que funcione bien, hay que tener en cuenta:
+
+- El escalamiento: Que todo se maneje en los mismos órdenes de magnitud, dividiendo los residuos de carga por $I$ y el de concentración por $c_{canal}$. Así, el solver considera a todas las ecuaciones con el mismo peso.
+- Valor inicial: Se usa como valor inicial un $\eta$ uniforme e igual a $\eta_{act}$ lineal de la sección 3.4, igual a $I/(A_v L_{ACL})$, siendo buena aproximación y acelerando la convergencia del método.
+- Tolerancia: El criterio de convergencia se define explícitamente como un residuo máximo $< 10^{-8}$. No se utiliza el criterio del solver interno porque resultó ser poco fiable durante el desarrollo.
+- Para la descomposición de pérdidas, el $\eta_{act}$ de Butler-Volmer de la sección 3.4 se resuelve mediante la ecuación implícita y con el método de bisección mejorado (`scipy.optimize.brentq`) en el intervalo $[0,2]$ V.
+- Protección del código: Se agrega el criterio de parada del cálculo si $I \geq i_{lim}$.
+
+### 4.5 Verificación
+
+Para verificar el desempeño del código, se realizaron 5 tests independientes que constatan la consistencia de la resolución de las ecuaciones. La tabla se genera con las condiciones I = 500 A/m², $\kappa_m=$ 4,99 S/m, $s$ = 0,12 y $N = 50$:
+
+| Test | Se compara | Valor 1D | Referencia | Error |
+|---|---|---|---|---|
+| 1. Conservación de carga | $\int_0^{L_{ACL}} j_v\,dz$ frente a $I$ | 500,0 A/m² | 500 A/m² | 0 % |
+| 2. Conservación de H₂ | Flujo en el canal frente a $I/(2F)$ | 2,5911 × 10⁻³ mol/(m²·s) | 2,5911 × 10⁻³ mol/(m²·s) | 2 × 10⁻⁹ % |
+| 3. Solución analítica | $\eta_{proton}$ 1D frente a la fórmula (3.6) | 2,104 mV | 2,094 mV | 0,46 % |
+| 4. Independencia de malla | $\eta(L_{ACL})$ con $N = 50$ frente a $N = 100$ | 2,365 mV | 2,358 mV | 0,31 % |
+| 5. Caso límite | $L_{AGDL} \to 0$: $c_{int}$ frente a $c_{canal}$ | 42,000 mol/m³ | 42 mol/m³ | 2 × 10⁻⁷ % |
+
+Estos resultados también se pueden visualizar en la Tabla 1 del notebook. Los Test 1 y 2 comprueban la conservación de carga y masa, respectivamente, el 3 comprueba la consistencia con la solución exacta y se usa $2j_0$ como el caso base para comparar en los mismos términos. El 4 verifica la independencia de la malla con el resultado y el 5, el caso límite físico. Todos los tests se aprueban con éxito al tener un error menor al 1%. Estos se ejecutan y verifican con la función `verificar` en `src/anodo_1d.py`.
+
+### 4.6 Estabilidad y precisión
+
+En esta sección se evalúa la convergencia de la malla a través de $\eta_{proton}$ a medida que se usan más y más volúmenes finitos:
+
+| $N$ | $\eta_{proton}$ [mV] | Error [%] | Orden observado |
+|---|---|---|---|
+| 25 | 2,1326 | 1,82 | — |
+| 50 | 2,1041 | 0,46 | 1,99 |
+| 100 | 2,0969 | 0,11 | 2,00 |
+| 200 | 2,0951 | 0,029 | 2,00 |
+| 400 | 2,0946 | 0,0072 | 2,00 |
+
+A medida que se duplica y refina la malla, el error baja a una cuarta parte, lo que se interpreta como orden 2. El error se calcula respecto a la fórmula analítica de la sección 3.6 con $2j_0$ y sin la AGDL. Esto confirma que la discretización funciona y que los volúmenes finitos están bien implementados. Con la malla de 100, el error es de un 0,11%, que es mucho menor al de las diferencias analizadas (entre 7 y 28%), por lo que el error numérico no afecta a las conclusiones.
+
+Finalmente, el problema numérico se puede definir como estable debido a cuatro motivos:
+
+- Es estacionario, no hay riesgos por inestabilidad temporal.
+- La matriz del sistema es tridiagonal en la forma lineal y bien condicionada, un volumen depende solo de sus vecinos.
+- La exponencial de la cinética de Butler-Volmer no se desborda en el rango estudiado ($\eta < 50$ mV, entonces $f\eta < 2$) y se controla con el escalamiento, el valor inicial y la revisión explícita del residuo.
+- La protección con la corriente límite evita que el código use soluciones que son físicamente imposibles.
 
 ## Referencias
 
