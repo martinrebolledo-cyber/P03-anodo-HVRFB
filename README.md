@@ -5,7 +5,7 @@
 ## Resumen
 
 En este proyecto, se desarrolla un modelo 1D del ánodo de una HVRFB usando como base el modelo concentrado de `rfbmodel1D`. En este, se resolvió la cinética HOR en modo descarga de la celda usando volúmenes finitos y acoplando la AGDL y ACL, hallando el perfil que muestra cómo se distribuye la reacción en la ACL.
-De este modelo, se obtuvo que la reacción se concentra junto a la membrana bajo las cargas estándar de platino, y que al reducirla hasta 0,04 mg/cm²,la reacción se distribuye mejor por la ACL y se sacrifica tan solo un 1% del voltaje total de la celda. Además, se descubrió una inconsistencia en el modelo caso base relativa al factor $2j_0$, el cual es una fuente de error a corregir. 
+De este modelo, se obtuvo que la reacción se concentra junto a la membrana bajo las cargas estándar de platino, y que al reducirla hasta 0,04 mg/cm², la reacción se distribuye mejor por la ACL y se sacrifica tan solo un 1% del voltaje total de la celda. Además, se descubrió una inconsistencia en el modelo caso base relativa al factor $2j_0$, el cual es una fuente de error a corregir. 
 
 ![Pérdida del ánodo frente a la carga de Pt](figures/P03_fig4_principal_carga_pt.png)
 
@@ -215,3 +215,44 @@ Prueba rápida del modelo 1D, sin el modelo de celda: `python src/anodo_1d.py`.
 - U.S. Geological Survey. (2026). *Mineral commodity summaries 2026*. https://doi.org/10.3133/mcs2026
 
 ## Declaración de uso de IA
+
+**Nombre:** Martín Rebolledo · **Proyecto:** P03 · **Fecha:** 09-12-2026
+
+- [ ] No usé IA en este proyecto.
+- [x] Usé IA para escribir, depurar o modificar el código.
+- [x] Usé IA para documentar el código (comentarios, docstrings, instrucciones de ejecución).
+- [x] Usé IA para elaborar o mejorar figuras o el esquema físico.
+- [x] Usé IA para mejorar la estructura o la redacción del texto (uso desaconsejado; detalle abajo).
+- [x] Otro uso (detalle abajo).
+
+| Herramienta (nombre y versión) | Para qué se usó | Archivos o secciones afectadas | Cómo se verificó el resultado |
+|---|---|---|---|
+| Claude (Anthropic), Claude Opus 5.5, vía claude.ai | Escribir y depurar el código del modelo 1D y el notebook de análisis | `src/anodo_1d.py`, `notebooks/P03_Rebolledo.ipynb` | Al ejecutar el código completo, se revisaron que las 5 pruebas den, efectivamente, un error menor al 1%, pasando satisfactoriamente la verificación, con un orden 2 y con una simulación de celda que es coherente con el caso base. Se revisó el código por cada función para explicarlo y confirmarlo.|
+| Ídem | Documentar el código: docstrings e instrucciones de reproducción | `src/anodo_1d.py`, README sección 6 | Para ello, se siguieron las instrucciones de reproducción en el disco local y que los docstrings describieran bien lo que hace cada función.|
+| Ídem | Generar las figuras de resultados mediante el código; revisar la notación del esquema (elaboración propia en draw.io) | `figures/P03_fig1–4`, `figures/esquema_anodo.png` | Se comprobó mediante la coincidencia entre los datos de tablas y de las figuras. La notación del esquema se hizo para que coincidiera con `modelo.md`.|
+| Ídem | Explicar la física y los métodos, proponer la estructura de cada sección y revisar los borradores señalando errores técnicos (sin redactar el texto) | `modelo.md` y `README.md` (todas las secciones) |Se contrastaron las explicaciones de la IA con los apuntes de la clase y papers. Cada corrección fue evaluada y redactada con palabras propias. Algunas sugerencias fueron erradas y corregidas.|
+| Ídem | Transcribir a LaTeX las ecuaciones implementadas en el código y dar formato Markdown a tablas | `modelo.md` secciones 3–4 (ecuaciones, Tabla de nomenclatura, tablas de verificación y convergencia); README Tabla de la sección 4.1 y 4.2 | Se comparó cada ecuación del código de `anodo_1d.py` con las clases y los valores de los CSV de resultados con los de las tablas.|
+| Ídem | Buscar y verificar fuentes (páginas y DOI en los PDF; fuente USGS) y dar formato APA a las referencias | Referencias de `modelo.md` y `README.md` | Se comprobaron los datos de los PDF citados, que los DOI correspondieran al paper y que funcionaran las URL.|
+
+**a) Prompts y conversación:** la conversación completa con Claude está en [`ia/`](ia/).
+
+**b) Cómo usé la información entregada por la IA:**
+
+La IA entregó información vital con la cual fue posible la elaboración de todo el proyecto. Sin ella, la ejecución del código así como el análisis numérico eficaz habría sido mucho más lento. Se da fé de que toda la información que entregó la IA en sus outputs es coherente con la física y ecuaciones vistas en clase. Así mismo, los métodos numéricos demostraron una convergencia y coherencia bajo las distintas pruebas realizadas, por lo que, para este proyecto, las conclusiones son confiables.
+
+La IA fue clave para orientar todo el proyecto, así como el dominio propio de los contenidos. Gracias a su aporte, se pudo comprender con éxito los métodos numéricos empleados y el acople de ecuaciones en el modelo, así como los criterios y razonamiento usados para la validación de todo el proyecto.
+
+**c) Reflexión:** 
+
+Si bien la IA entregó una respuesta satisfactoria en la mayoría de los casos, hubo un par de ocasiones cuya respuesta no fue lo que se esperaba, pero corrigió su error al hacérselo notar. Esto fue:
+
+- Claude utilizó $\alpha =$ 0,5, que es inconsistente con n = 2. Luego, lo corrigió a 1.
+- La IA sugirió que el error del caso base aumenta bajo cargas menores de Pt, lo cual se contradecía con el gráfico. Esto permitió deducir que la fuente de error depende de la carga de platino y que no existe una relación continua y predecible de este.
+
+A pesar de esto, hubo una ocasión en la que la respuesta superó las expectativas. Esto ocurrió cuando Claude descubrió que el criterio de éxito interno de `fsolve` no era confiable, por lo que se prefirió utilizar una revisió explícita del residuo. Este hecho fue fundamental para la convergencia del código.
+
+En conclusión, las respuestas de la IA fueron más que satisfractorias, pero todas deben revisarse con tal de no omitir detalles ni confiar a ciegas en sus conclusiones. Esta debe utilizarse con fin de optimizar el trabajo y acelerar ciertos pasos. 
+
+El uso de inteligencia artificial debe ser crítico, riguroso veraz y responsable. Durante la elaboración de este proyecto, se da fé de que se cumplieron los criterios de uso de IA, y se declaró según dicta el programa del curso y la integridad académica.
+
+**Firma:** Martín Rebolledo
